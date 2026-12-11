@@ -3,7 +3,7 @@ import { IconHeart, IconMoon, IconMusic, IconSun, IconVolumeOff, IconVolumeOn } 
 import { RamadanDecor } from './components/RamadanDecor';
 import { showToast, ToastHost } from './components/Toast';
 import { isMusicOn, setMusicScene, subscribeMusic, toggleMusic } from './music';
-import { isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
+import { getSharedAudioContext, isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
 import Home from './pages/Home';
 import Create from './pages/Create';
 import Play from './pages/Play';
@@ -43,9 +43,8 @@ export default function App(): ReactElement {
       // Ignore storage restrictions
     }
 
-    const onFirstInteract = () => {
-      removeEventListener('pointerdown', onFirstInteract);
-      removeEventListener('keydown', onFirstInteract);
+    let cancelled = false;
+    const triggerCannon = () => {
       try {
         if (sessionStorage.getItem('batati_cannon_played')) return;
         sessionStorage.setItem('batati_cannon_played', '1');
@@ -56,10 +55,39 @@ export default function App(): ReactElement {
       showToast('بوووم! مدفع الإفطار 🌙 صحّة فطوركم!', 'ok');
     };
 
-    addEventListener('pointerdown', onFirstInteract, { once: true });
-    addEventListener('keydown', onFirstInteract, { once: true });
-    return () => {
+    const onFirstInteract = () => {
       removeEventListener('pointerdown', onFirstInteract);
+      removeEventListener('touchstart', onFirstInteract);
+      removeEventListener('keydown', onFirstInteract);
+      if (!cancelled) triggerCannon();
+    };
+
+    const ctx = getSharedAudioContext();
+    if (ctx) {
+      if (ctx.state === 'running') {
+        triggerCannon();
+        return;
+      }
+      void ctx
+        .resume()
+        .then(() => {
+          if (!cancelled && ctx.state === 'running') {
+            removeEventListener('pointerdown', onFirstInteract);
+            removeEventListener('touchstart', onFirstInteract);
+            removeEventListener('keydown', onFirstInteract);
+            triggerCannon();
+          }
+        })
+        .catch(() => {});
+    }
+
+    addEventListener('pointerdown', onFirstInteract, { once: true, passive: true });
+    addEventListener('touchstart', onFirstInteract, { once: true, passive: true });
+    addEventListener('keydown', onFirstInteract, { once: true, passive: true });
+    return () => {
+      cancelled = true;
+      removeEventListener('pointerdown', onFirstInteract);
+      removeEventListener('touchstart', onFirstInteract);
       removeEventListener('keydown', onFirstInteract);
     };
   }, [ramadan]);

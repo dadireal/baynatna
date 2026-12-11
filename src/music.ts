@@ -38,7 +38,7 @@ function readInitialMusic(): boolean {
 let musicEnabled = readInitialMusic();
 let activeScene: MusicScene | null = null;
 let playingScene: MusicScene | null = null;
-let unlocked = false;
+let stateListenerAttached = false;
 let currentSource: AudioBufferSourceNode | null = null;
 let currentGain: GainNode | null = null;
 let duckTimer: number | null = null;
@@ -135,8 +135,32 @@ async function startScene(scene: MusicScene, fadeSec: number): Promise<void> {
   const ctx = getSharedAudioContext();
   if (!ctx) return;
 
-  const buf = await loadSceneBuffer(scene, ctx);
-  if (!buf || token !== playToken || !shouldPlay() || activeScene !== scene) {
+  if (!stateListenerAttached) {
+    stateListenerAttached = true;
+    ctx.addEventListener('statechange', () => {
+      if (ctx.state === 'running') {
+        syncPlayback();
+      }
+    });
+  }
+
+  const bufferPromise = loadSceneBuffer(scene, ctx);
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume();
+    } catch {
+      // Autoplay blocked until user gesture; buffer keeps loading in background
+    }
+  }
+
+  const buf = await bufferPromise;
+  if (
+    !buf ||
+    token !== playToken ||
+    !shouldPlay() ||
+    activeScene !== scene ||
+    ctx.state !== 'running'
+  ) {
     return;
   }
 
@@ -183,7 +207,7 @@ function syncPlayback(): void {
     stopCurrent(0.4);
     return;
   }
-  if (!unlocked || !activeScene) return;
+  if (!activeScene) return;
   if (playingScene === activeScene && currentSource) return;
 
   const fadeSec = currentSource ? 0.9 : 1.2;
@@ -231,15 +255,33 @@ subscribeSound(() => {
 });
 
 if (typeof window !== 'undefined') {
+  const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'] as const;
   const onUnlock = () => {
-    unlocked = true;
-    window.removeEventListener('pointerdown', onUnlock);
-    window.removeEventListener('keydown', onUnlock);
-    syncPlayback();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'running') {
+      for (const ev of unlockEvents) {
+        window.removeEventListener(ev, onUnlock);
+      }
+      syncPlayback();
+      return;
+    }
+    void ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running') {
+          for (const ev of unlockEvents) {
+            window.removeEventListener(ev, onUnlock);
+          }
+          syncPlayback();
+        }
+      })
+      .catch(() => {});
   };
 
-  window.addEventListener('pointerdown', onUnlock, { passive: true });
-  window.addEventListener('keydown', onUnlock, { passive: true });
+  for (const ev of unlockEvents) {
+    window.addEventListener(ev, onUnlock, { passive: true });
+  }
 }
 
 if (typeof document !== 'undefined') {
