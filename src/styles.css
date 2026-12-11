@@ -2429,6 +2429,99 @@ select {
 }
 
 /* ==========================================================================
+   Top Brand Bar (Inner Pages) & Summit Ladder Role Tags
+   ========================================================================== */
+
+.topBrandBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-top: max(14px, env(safe-area-inset-top, 0px));
+  padding-inline: 64px;
+  position: relative;
+  z-index: 20;
+}
+
+.topBrandPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy);
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--ease-out),
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.topBrandPill svg {
+  color: var(--coral);
+  flex-shrink: 0;
+}
+
+.topBrandPill:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topBrandPill:hover {
+    border-color: var(--coral);
+    background: var(--surface-warm);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.summitNameWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.summitRoleTag {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.summitRung--gold .summitRoleTag {
+  background: #FFF0BE;
+  border-color: #F2D27A;
+  color: #7A4D00;
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 
@@ -2483,6 +2576,8 @@ select {
   .icon-btn,
   .iconBtn,
   .soundFab,
+  .topBrandPill,
+  .topBrandPill:active,
   .summitCrownBtn,
   .summitCrownBtn:active,
   .summitRung,

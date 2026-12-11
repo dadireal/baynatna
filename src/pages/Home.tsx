@@ -108,12 +108,12 @@ export default function Home({ go }: { go: (p: string) => void }) {
               pokeLogo();
             }
           }}
-          aria-label="بيناتنا"
+          aria-label="بتتي و بتتا"
         >
-          <span>بيناتنا</span>
+          <span>بتتي و بتتا</span>
           <IconHeart size={28} />
         </span>
-        <small>BAYNATNA</small>
+        <small>BETTI &amp; BETTA</small>
       </div>
 
       <div className="heroCard">
@@ -145,8 +145,8 @@ export default function Home({ go }: { go: (p: string) => void }) {
             </span>
           ))}
         </div>
-        <h1 style={{ marginTop: 14 }}>قد إيش تعرفني؟</h1>
-        <p style={{ margin: '8px 0 18px' }}>10 أسئلة تكشف إذا تعرفني صح ولا لا!</p>
+        <h1 style={{ marginTop: 14 }}>واش يا صاحبي، قد إيش تعرفني؟</h1>
+        <p style={{ margin: '8px 0 18px' }}>10 أسئلة تكشف إذا تعرفني صح ولا لا — ورّينا شطارتك!</p>
         <button
           type="button"
           className="btn"
@@ -262,7 +262,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
       >
         <span>انعمل بكل حب عشان الأصحاب</span>
         <IconHeart size={15} />
-        <span>· بيناتنا</span>
+        <span>· بتتي و بتتا</span>
       </p>
     </div>
   );

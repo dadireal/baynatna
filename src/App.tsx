@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { IconVolumeOff, IconVolumeOn } from './Deco';
+import { IconHeart, IconVolumeOff, IconVolumeOn } from './Deco';
 import { showToast, ToastHost } from './components/Toast';
 import { isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
 import Home from './pages/Home';
@@ -74,6 +74,22 @@ export default function App(): ReactElement {
       >
         {soundOn ? <IconVolumeOn size={20} /> : <IconVolumeOff size={20} />}
       </button>
+      {path !== '/' && (
+        <div className="topBrandBar">
+          <button
+            type="button"
+            className="topBrandPill"
+            onClick={() => {
+              sfx.tap();
+              go('/');
+            }}
+            aria-label="بتتي و بتتا"
+          >
+            <IconHeart size={15} />
+            <span>بتتي و بتتا</span>
+          </button>
+        </div>
+      )}
       {page}
       <ToastHost />
     </>

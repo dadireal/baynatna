@@ -64,7 +64,7 @@ export async function makeCard(o: {
   // Crisp brand mark
   x.fillStyle = '#FAF7F2';
   x.font = '800 64px Cairo, Tahoma, sans-serif';
-  const brandText = 'بيناتنا';
+  const brandText = 'بتتي و بتتا';
   const tw = x.measureText(brandText).width;
   const heartSize = 42;
   const gap = 20;
@@ -73,7 +73,7 @@ export async function makeCard(o: {
 
   x.fillStyle = 'rgba(250, 247, 242, 0.56)';
   x.font = '700 20px Cairo, Tahoma, sans-serif';
-  x.fillText('B A Y N A T N A', W / 2, 174);
+  x.fillText('B E T T I  &  B E T T A', W / 2, 174);
 
   // Load crisp Avatar SVG and draw inside clean alabaster framed ring
   const svg = renderToStaticMarkup(<Avatar id={o.avatar} size={240} />).replace(

@@ -25,6 +25,21 @@ function rankModifier(rank: number): string {
   return '';
 }
 
+function roleTagFor(idx: number, row: LadderRow, total: number): string {
+  if (idx === 0) {
+    return row.score === 100 ? 'حافظ الأسرار · علامة كاملة 👑' : 'حافظ الأسرار 👑';
+  }
+  const isLast =
+    (total >= 4 && idx === total - 1) ||
+    (total >= 2 && idx === total - 1 && row.score <= 40);
+  if (isLast) {
+    return row.score === 0 ? 'غريب عن القروب 🕵️' : 'جاي يتفرج بس 🍿';
+  }
+  if (idx === 1) return 'صاحب الكفو — قريب من العرش';
+  if (idx === 2) return 'راك طالع بقوّة 🔥';
+  return row.score >= 70 ? 'يعطيك الصحة!' : 'في الطريق للقمّة';
+}
+
 export function SummitLadder({
   creatorName,
   rows,
@@ -61,10 +76,10 @@ export function SummitLadder({
         <h1 className="summitTitle">
           سلّم القمّة — تحدّي <bdi>{creatorName}</bdi>
         </h1>
-        <p className="summitSub">القمّة تنتظر من ينتزع التاج اليوم!</p>
+        <p className="summitSub">واش يا صاحبي؟ القمّة تستنّى اللي ينتزع التاج اليوم!</p>
         <p className="summitCrownHint">
           {crownPopped
-            ? 'التاج يناديك! أجب بدقّة لتعتلي القمّة'
+            ? 'يعطيك الصحة! التاج يناديك — جاوب صح واطلع للقمّة'
             : 'هل ستكون صاحب التاج؟'}
         </p>
       </header>
@@ -89,13 +104,14 @@ export function SummitLadder({
             {error ? (
               <span>{error}</span>
             ) : (
-              <span>القمّة شاغرة الآن! كن أول من يضع اسمه على العرش</span>
+              <span>القمّة شاغرة الآن! كن أول واحد يحط اسمه على العرش</span>
             )}
           </div>
         ) : (
           rows.map((row, idx) => {
             const rank = idx + 1;
             const mod = rankModifier(rank);
+            const roleTag = roleTagFor(idx, row, rows.length);
             return (
               <div
                 key={`${row.nickname}-${row.at}-${idx}`}
@@ -107,9 +123,12 @@ export function SummitLadder({
 
                 <div className="summitPlayer">
                   <Avatar id={row.avatar} size={40} />
-                  <span className="summitName">
-                    <bdi>{row.nickname}</bdi>
-                  </span>
+                  <div className="summitNameWrap">
+                    <span className="summitName">
+                      <bdi>{row.nickname}</bdi>
+                    </span>
+                    <span className="summitRoleTag">{roleTag}</span>
+                  </div>
                 </div>
 
                 <span className="summitScore">{row.score} نقطة</span>
@@ -135,7 +154,7 @@ export function SummitLadder({
             </span>
             <div className="summitPlayer">
               <span className="summitName">
-                أنت هنا — اصعد السُلّم وانتزع المركز الأول!
+                أنت هنا — ورّينا شطارتك وانتزع المركز الأول!
               </span>
             </div>
           </div>

@@ -469,7 +469,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         </div>
 
         <h2 style={{ textAlign: 'center' }}>
-          تحدي <bdi>{c.creatorName}</bdi>: قد إيش تعرفني؟
+          تحدي <bdi>{c.creatorName}</bdi>: واش يا صاحبي، قد إيش تعرفني؟
         </h2>
         <p className="muted" style={{ textAlign: 'center', margin: 0 }}>
           10 أسئلة ·{' '}
@@ -573,7 +573,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         setImg(u);
         let shared = false;
         try {
-          const f = new File([await (await fetch(u)).blob()], 'baynatna.png', {
+          const f = new File([await (await fetch(u)).blob()], 'betti-w-betta.png', {
             type: 'image/png',
           });
           if (navigator.canShare?.({ files: [f] })) {
@@ -601,10 +601,10 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         <div className="share">
           <div className="logo">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span>بيناتنا</span>
+              <span>بتتي و بتتا</span>
               <IconHeart size={20} />
             </span>
-            <small>BAYNATNA</small>
+            <small>BETTI &amp; BETTA</small>
           </div>
 
           <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
@@ -695,7 +695,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
               className="btn"
               style={{ marginTop: 10 }}
               href={img}
-              download="baynatna.png"
+              download="betti-w-betta.png"
             >
               نزّل الصورة
             </a>
