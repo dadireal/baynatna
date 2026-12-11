@@ -325,6 +325,23 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
   }, [pid, fb, done, left, c?.settings.timer]);
 
   useEffect(() => {
+    if (!done || score === undefined || !pid) return;
+    try {
+      localStorage.setItem(
+        'batati_played_' + id,
+        JSON.stringify({
+          participantId: pid,
+          nickname: nick.trim(),
+          score,
+          at: Date.now(),
+        })
+      );
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [done, score, pid, id, nick]);
+
+  useEffect(() => {
     if (!done || score === undefined) return;
     sfx.fanfare(score);
     const reduced =
@@ -393,6 +410,14 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
 
   if (!pid) {
     if (c.settings.leaderboard && !lobbyDismissed) {
+      let savedPlay: { participantId?: string } | null = null;
+      try {
+        const raw = localStorage.getItem('batati_played_' + id);
+        if (raw) savedPlay = JSON.parse(raw) as { participantId?: string };
+      } catch {
+        savedPlay = null;
+      }
+
       return (
         <div className="wrap">
           <div className="navRow">
@@ -412,8 +437,22 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             loading={ladderLoading}
             error={ladderErr}
             showStartCta={true}
+            myRowId={savedPlay?.participantId ?? null}
             onStartChallenge={() => setLobbyDismissed(true)}
           />
+
+          {savedPlay?.participantId && (
+            <button
+              type="button"
+              className="btn alt"
+              onClick={() => {
+                sfx.tap();
+                go('/leaderboard/' + id + '#me=' + savedPlay?.participantId);
+              }}
+            >
+              مراجعة أجوبتي وأجوبة الأصحاب
+            </button>
+          )}
         </div>
       );
     }
@@ -738,16 +777,31 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         </div>
 
         {c.settings.leaderboard && (
-          <button
-            type="button"
-            className="btn alt"
-            onClick={() => go('/leaderboard/' + id)}
-          >
-            <span className="btnIcon">
-              <IconTrophy size={18} />
-              <span>لوحة الصدارة</span>
-            </span>
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn alt"
+              onClick={() => {
+                sfx.tap();
+                go('/leaderboard/' + id + '#me=' + pid);
+              }}
+            >
+              <span className="btnIcon">
+                <IconTrophy size={18} />
+                <span>شوف أجوبة الأصحاب وأين أخطأوا</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="btn alt"
+              onClick={() => go('/leaderboard/' + id)}
+            >
+              <span className="btnIcon">
+                <IconTrophy size={18} />
+                <span>لوحة الصدارة</span>
+              </span>
+            </button>
+          </>
         )}
 
         <button type="button" className="btn alt" onClick={() => go('/create')}>

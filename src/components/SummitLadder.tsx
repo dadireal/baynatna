@@ -3,10 +3,12 @@ import { Avatar, IconCrown, IconMedal, IconPlay, IconStar } from '../Deco';
 import { sfx } from '../sound';
 
 export interface LadderRow {
+  id?: string;
   nickname: string;
   avatar: string;
   score: number;
   at: number;
+  answers?: number[];
 }
 
 export interface SummitLadderProps {
@@ -16,6 +18,9 @@ export interface SummitLadderProps {
   error?: string | null;
   showStartCta?: boolean;
   onStartChallenge?: () => void;
+  selectedRowId?: string | null;
+  myRowId?: string | null;
+  onSelectRow?: (row: LadderRow) => void;
 }
 
 function rankModifier(rank: number): string {
@@ -47,6 +52,9 @@ export function SummitLadder({
   error = null,
   showStartCta = true,
   onStartChallenge,
+  selectedRowId = null,
+  myRowId = null,
+  onSelectRow,
 }: SummitLadderProps) {
   const [crownPopped, setCrownPopped] = useState(false);
 
@@ -84,6 +92,10 @@ export function SummitLadder({
         </p>
       </header>
 
+      {onSelectRow && !loading && rows.length > 0 && (
+        <p className="summitHint">اضغط على أي لاعب لمشاهدة أجوبته وأين أخطأ</p>
+      )}
+
       <div className="summitLadder">
         <div className="summitRail" aria-hidden="true" />
 
@@ -112,10 +124,39 @@ export function SummitLadder({
             const rank = idx + 1;
             const mod = rankModifier(rank);
             const roleTag = roleTagFor(idx, row, rows.length);
+            const isInteractive = Boolean(onSelectRow);
+            const isSelected = Boolean(isInteractive && selectedRowId && row.id === selectedRowId);
+            const isMe = Boolean(myRowId && row.id === myRowId);
             return (
               <div
-                key={`${row.nickname}-${row.at}-${idx}`}
-                className={`summitRung${mod}`}
+                key={row.id ?? `${row.nickname}-${row.at}-${idx}`}
+                className={
+                  `summitRung${mod}` +
+                  (isInteractive ? ' summitRung--clickable' : '') +
+                  (isSelected ? ' summitRung--selected' : '')
+                }
+                role={isInteractive ? 'button' : undefined}
+                tabIndex={isInteractive ? 0 : undefined}
+                aria-pressed={isInteractive ? isSelected : undefined}
+                onClick={
+                  isInteractive
+                    ? () => {
+                        sfx.tap?.();
+                        onSelectRow?.(row);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  isInteractive
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          sfx.tap?.();
+                          onSelectRow?.(row);
+                        }
+                      }
+                    : undefined
+                }
               >
                 <span className="summitRank" aria-label={`المركز ${rank}`}>
                   {rank}
@@ -126,6 +167,7 @@ export function SummitLadder({
                   <div className="summitNameWrap">
                     <span className="summitName">
                       <bdi>{row.nickname}</bdi>
+                      {isMe && <span className="summitMeBadge">أنت</span>}
                     </span>
                     <span className="summitRoleTag">{roleTag}</span>
                   </div>

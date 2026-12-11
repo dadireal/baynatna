@@ -30,15 +30,39 @@ const now = Date.now();
 const demoCreated = now - 2 * 864e5;
 const demoSettings: Settings = { timer: 15, leaderboard: true, expiresInDays: 30, allowReplay: true };
 
-const makeSeededPart = (nickname: string, avatar: string, score: number, offsetMs: number): ParticipantRecord => ({
-  nickname,
-  nickKey: nickname.toLowerCase(),
-  avatar,
-  answers: {},
-  finished: true,
-  finishedAt: now - offsetMs,
-  score,
-});
+const makeSeededPart = (
+  nickname: string,
+  avatar: string,
+  score: number,
+  offsetMs: number,
+  key: number[]
+): ParticipantRecord => {
+  const correctCount = Math.min(10, Math.max(0, Math.round(score / 10)));
+  const wrongCount = 10 - correctCount;
+  const wrongIndices = new Set<number>();
+  let cursor = (nickname.charCodeAt(0) + Math.floor(offsetMs / 3600_000)) % 10;
+  while (wrongIndices.size < wrongCount) {
+    wrongIndices.add(cursor);
+    cursor = (cursor + 3) % 10;
+  }
+  const answers: Record<number, number> = {};
+  for (let i = 0; i < 10; i++) {
+    const correct = key[i] ?? 0;
+    answers[i] = wrongIndices.has(i) ? (correct + 1 + (i % 2)) % 3 : correct;
+  }
+  return {
+    nickname,
+    nickKey: nickname.toLowerCase(),
+    avatar,
+    answers,
+    finished: true,
+    finishedAt: now - offsetMs,
+    score,
+  };
+};
+
+const demoKey = [0, 1, 2, 0, 1, 2, 0, 1, 2, 0];
+const saraDemoKey = [1, 2, 0, 1, 2, 0, 1, 2, 0, 1];
 
 const challenges: Record<string, ChallengeRecord> = {
   demo: {
@@ -50,13 +74,13 @@ const challenges: Record<string, ChallengeRecord> = {
       createdAt: demoCreated,
       expiresAt: demoCreated + demoSettings.expiresInDays * 864e5,
     },
-    key: [0, 1, 2, 0, 1, 2, 0, 1, 2, 0],
+    key: demoKey,
     secret: 'demo',
     parts: {
-      'seed-sara': makeSeededPart('سارة', 'p3', 90, 3600_000),
-      'seed-khaled': makeSeededPart('خالد', 'p2', 80, 7200_000),
-      'seed-maryam': makeSeededPart('مريم', 'a1', 70, 10800_000),
-      'seed-youssef': makeSeededPart('يوسف', 'p7', 50, 14400_000),
+      'seed-sara': makeSeededPart('سارة', 'p3', 90, 3600_000, demoKey),
+      'seed-khaled': makeSeededPart('خالد', 'p2', 80, 7200_000, demoKey),
+      'seed-maryam': makeSeededPart('مريم', 'a1', 70, 10800_000, demoKey),
+      'seed-youssef': makeSeededPart('يوسف', 'p7', 50, 14400_000, demoKey),
     },
   },
   'sara-demo': {
@@ -68,12 +92,12 @@ const challenges: Record<string, ChallengeRecord> = {
       createdAt: demoCreated + 3600_000,
       expiresAt: demoCreated + demoSettings.expiresInDays * 864e5,
     },
-    key: [1, 2, 0, 1, 2, 0, 1, 2, 0, 1],
+    key: saraDemoKey,
     secret: 'sara-demo',
     parts: {
-      'seed-nour': makeSeededPart('نور', 'p5', 100, 1800_000),
-      'seed-omar': makeSeededPart('عمر', 'p4', 80, 5400_000),
-      'seed-rami': makeSeededPart('رامي', 'a2', 40, 9000_000),
+      'seed-nour': makeSeededPart('نور', 'p5', 100, 1800_000, saraDemoKey),
+      'seed-omar': makeSeededPart('عمر', 'p4', 80, 5400_000, saraDemoKey),
+      'seed-rami': makeSeededPart('رامي', 'a2', 40, 9000_000, saraDemoKey),
     },
   },
 };
@@ -188,12 +212,43 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
     return json({ correct: b.choice === ci, correctIndex: ci, ...(done ? { score: p.score } : {}) });
   }
 
-  const mBoard = u.match(/^\/api\/challenges\/([\w-]+)\/leaderboard$/);
+  const mBoard = u.match(/^\/api\/challenges\/([\w-]+)\/leaderboard(?:\?(.*))?$/);
   if (mBoard) {
     const c = challenges[mBoard[1]];
     if (!c) return err('التحدي مش موجود', 404);
     if (!c.pub.settings.leaderboard) return err('لوحة الصدارة مش مفعلة', 403);
-    return json({ creatorName: c.pub.creatorName, rows: stats(c).results });
+    const params = new URLSearchParams(mBoard[2] ?? '');
+    const isReview = params.get('review') === '1';
+    const finished = Object.entries(c.parts)
+      .filter(([, p]) => p.finished && typeof p.score === 'number')
+      .sort((a, b) => (b[1].score as number) - (a[1].score as number) || (a[1].finishedAt ?? 0) - (b[1].finishedAt ?? 0));
+    const rows = finished.map(([pid, p]) => ({
+      id: pid,
+      nickname: p.nickname,
+      avatar: p.avatar,
+      score: p.score as number,
+      at: p.finishedAt ?? 0,
+      ...(isReview
+        ? {
+            answers: Array.from({ length: 10 }, (_, i) => {
+              const v = p.answers[i];
+              return typeof v === 'number' ? v : -1;
+            }),
+          }
+        : {}),
+    }));
+    if (isReview) {
+      return json({
+        creatorName: c.pub.creatorName,
+        rows,
+        questions: c.pub.questions.map((q, i) => ({
+          text: q.text,
+          options: q.options,
+          correctIndex: c.key[i],
+        })),
+      });
+    }
+    return json({ creatorName: c.pub.creatorName, rows });
   }
 
   const mManage = u.match(/^\/api\/challenges\/([\w-]+)\/manage$/);
