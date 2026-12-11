@@ -103,7 +103,7 @@ export default function Manage({
     setConfirmDelete(false);
 
     if (!secret) {
-      setErr('رابط الإدارة غير مكتمل أو مفقود');
+      setErr('رابط الإدارة ناقص أو مش موجود');
       return;
     }
 
@@ -160,7 +160,7 @@ export default function Manage({
 
   if (!d) {
     return (
-      <div className="wrap" aria-busy="true" aria-label="جارٍ تحميل لوحة التحكم">
+      <div className="wrap" aria-busy="true" aria-label="قاعدين نحمّل لوحة التحكم">
         {nav}
         <div className="statGrid">
           <div className="skelCard">
@@ -191,7 +191,7 @@ export default function Manage({
         settings: patch,
       });
       setD(updated);
-      showToast('تم حفظ الإعدادات', 'ok');
+      showToast('حفظنا الإعدادات', 'ok');
     } catch (e) {
       showToast((e as Error).message, 'err');
     } finally {
@@ -204,14 +204,14 @@ export default function Manage({
   const handleCopy = async () => {
     const ok = await copyText(link);
     if (!ok) {
-      showToast('تعذر نسخ الرابط تلقائياً', 'err');
+      showToast('ما قدرنا ننسخ الرابط تلقائي', 'err');
       return;
     }
     setCopied(true);
     sfx.copy();
     if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
-    showToast('تم نسخ رابط التحدي', 'ok');
+    showToast('نسخنا رابط التحدي', 'ok');
   };
 
   return (
@@ -223,24 +223,24 @@ export default function Manage({
           <h1 className="num" style={{ margin: 0 }}>
             {d.total}
           </h1>
-          <span className="muted">مشاركون</span>
+          <span className="muted">مشاركين</span>
         </div>
         <div className="statBox">
           <h1 className="num" style={{ margin: 0 }}>
             {d.average}%
           </h1>
-          <span className="muted">متوسط الإجابات</span>
+          <span className="muted">متوسط النتائج</span>
         </div>
       </div>
 
       <div className="muted" style={{ textAlign: 'center' }}>
-        تاريخ الإنشاء: {new Date(d.createdAt).toLocaleDateString('ar')} · ينتهي:{' '}
+        انعمل في: {new Date(d.createdAt).toLocaleDateString('ar')} · يخلص في:{' '}
         {new Date(d.expiresAt).toLocaleDateString('ar')}
       </div>
 
       <div className="card">
         <div className="muted" style={{ marginBottom: 6 }}>
-          رابط التحدي للأصدقاء
+          رابط التحدي للأصحاب
         </div>
         <div className="linkBox" dir="ltr">
           {link}
@@ -249,7 +249,7 @@ export default function Manage({
           <button type="button" className="btn" onClick={handleCopy}>
             <span className="btnIcon">
               {copied ? <IconCheck size={18} /> : <IconCopy size={18} />}
-              <span>{copied ? 'تم النسخ' : 'نسخ رابط التحدي'}</span>
+              <span>{copied ? 'اتنسخ!' : 'انسخ رابط التحدي'}</span>
             </span>
           </button>
           {d.settings.leaderboard && (
@@ -274,7 +274,7 @@ export default function Manage({
         <h3 style={{ marginTop: 0 }}>النتائج</h3>
         {!d.results.length && (
           <p className="muted" style={{ margin: 0 }}>
-            لا توجد نتائج بعد. شارك رابط التحدي مع أصدقائك!
+            لسه ما فيه نتائج. شارك رابط التحدي مع أصحابك!
           </p>
         )}
         {d.results.map((r, idx) => (
@@ -284,7 +284,7 @@ export default function Manage({
             style={{
               padding: '9px 0',
               justifyContent: 'space-between',
-              borderTop: idx > 0 ? '1px dashed var(--line)' : 0,
+              borderTop: idx > 0 ? '1px solid var(--line)' : 0,
               flexWrap: 'wrap',
             }}
           >
@@ -327,7 +327,7 @@ export default function Manage({
         </label>
 
         <label className="switchRow" style={{ padding: '4px 0' }}>
-          <span>السماح بإعادة المشاركة بنفس الاسم</span>
+          <span>السماح بإعادة اللعب بنفس الاسم</span>
           <button
             type="button"
             role="switch"
@@ -353,7 +353,7 @@ export default function Manage({
             }}
           >
             <IconClock size={17} />
-            <span>المؤقت لكل سؤال</span>
+            <span>الوقت لكل سؤال</span>
           </div>
           <div className="segGroup" role="group" aria-label="المؤقت">
             {TIMER_OPTIONS.map(opt => (
@@ -389,7 +389,7 @@ export default function Manage({
                   updateSettings({ expiresInDays: days });
                 }}
               >
-                <span className="num">{days}</span> يوماً
+                <span className="num">{days}</span> يوم
               </button>
             ))}
           </div>
@@ -407,13 +407,13 @@ export default function Manage({
         >
           <span className="btnIcon">
             <IconTrash size={18} />
-            <span>حذف التحدي</span>
+            <span>احذف التحدي</span>
           </span>
         </button>
       ) : (
         <div className="confirmBox" role="alertdialog" aria-label="تأكيد حذف التحدي">
-          <div style={{ fontWeight: 800, color: '#B63A22' }}>
-            سيتم حذف التحدي وجميع نتائجه نهائياً. هل أنت متأكد؟
+          <div style={{ fontWeight: 800, color: 'var(--bad-deep)' }}>
+            التحدي وكل نتائجه بتنحذف نهائياً. متأكد؟
           </div>
           <div className="btnRow">
             <button
@@ -427,7 +427,7 @@ export default function Manage({
                     secret,
                     action: 'delete',
                   });
-                  showToast('تم حذف التحدي', 'ok');
+                  showToast('انحذف التحدي', 'ok');
                   go('/');
                 } catch (e) {
                   showToast((e as Error).message, 'err');
@@ -435,7 +435,7 @@ export default function Manage({
                 }
               }}
             >
-              {deleting ? 'جارٍ الحذف...' : 'نعم، احذف نهائياً'}
+              {deleting ? 'قاعدين نحذف...' : 'إيه، احذف نهائياً'}
             </button>
             <button
               type="button"
@@ -446,7 +446,7 @@ export default function Manage({
                 setConfirmDelete(false);
               }}
             >
-              إلغاء
+              خلاص، إلغاء
             </button>
           </div>
         </div>

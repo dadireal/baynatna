@@ -12,9 +12,9 @@ http.createServer(async (req, res: any) => {
   res.json = (o: unknown) => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(o)); };
   if (path.startsWith('/api/')) {
     const r = routes.find(([m, re]) => re.test(path) && (m === req.method || true));
-    if (!r) return res.status(404).json({ error: 'غير موجود' });
-    let raw = ''; for await (const ch of req) { raw += ch; if (raw.length > 200_000) return res.status(413).json({ error: 'الطلب كبير جداً' }); }
-    try { (req as any).body = raw ? JSON.parse(raw) : {}; } catch { return res.status(400).json({ error: 'بيانات غير صالحة' }); }
+    if (!r) return res.status(404).json({ error: 'مش موجود' });
+    let raw = ''; for await (const ch of req) { raw += ch; if (raw.length > 200_000) return res.status(413).json({ error: 'الطلب كبير بزيادة' }); }
+    try { (req as any).body = raw ? JSON.parse(raw) : {}; } catch { return res.status(400).json({ error: 'البيانات مش مضبوطة' }); }
     (req as any).query = { id: path.match(r[1])?.[1] };
     return r[2](req, res);
   }

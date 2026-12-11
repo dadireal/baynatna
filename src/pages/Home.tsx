@@ -1,37 +1,33 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sfx } from '../sound';
 import {
-  Gift,
-  Hero,
+  Avatar,
   IconHeart,
   IconPen,
   IconPlay,
   IconRefresh,
   IconShare,
   IconTrophy,
-  PhoneMock,
-  Popper,
   SparkleBurst,
 } from '../Deco';
 
-const STEPS: { icon: ReactNode; bg: string; title: string; desc: string }[] = [
+const HERO_AVATARS = ['p3', 'p1', 'a1'] as const;
+
+const STEPS: { icon: ReactNode; title: string; desc: string }[] = [
   {
-    icon: <IconPen size={24} />,
-    bg: '#FFE3DC',
-    title: 'أنشئ',
-    desc: 'اكتب عشرة أسئلة عنك وحدد إجاباتها الصحيحة.',
+    icon: <IconPen size={22} />,
+    title: 'جهّز',
+    desc: 'اكتب 10 أسئلة عنك وحدد إجاباتها الصح.',
   },
   {
-    icon: <IconShare size={24} />,
-    bg: '#FFF0C9',
+    icon: <IconShare size={22} />,
     title: 'شارك',
-    desc: 'أرسل رابط التحدي لأصدقائك عبر واتساب أو إنستغرام.',
+    desc: 'ارسل رابط التحدي لأصحابك على واتساب أو إنستغرام.',
   },
   {
-    icon: <IconTrophy size={24} />,
-    bg: '#DDEEE2',
-    title: 'اكتشف',
-    desc: 'تعرف من يعرفك حقاً وشاهد ترتيب الأصدقاء.',
+    icon: <IconTrophy size={22} />,
+    title: 'شوف',
+    desc: 'اكتشف مين يعرفك عن جد وشوف ترتيب الأصحاب.',
   },
 ];
 
@@ -43,36 +39,39 @@ interface TeaserQuestion {
 
 const TEASER_QUESTIONS: TeaserQuestion[] = [
   {
-    text: 'ما التطبيق الذي أستخدمه أكثر؟',
+    text: 'إيش أكثر تطبيق تقضي عليه وقتك؟',
     options: ['إنستغرام', 'واتساب', 'تيك توك', 'يوتيوب'],
-    reaction: 'أوه! تخمين جريء — أصدقاؤك الحقيقيون سيعرفون فوراً!',
+    reaction: 'أوه! تخمين جريء — أصحابك الحقيقيين بيعرفون على طول!',
   },
   {
-    text: 'كيف أرد عادةً على رسالة مفاجئة؟',
-    options: ['فوراً', 'بعد ساعة', 'أتجاهلها حتى المساء', 'بصورة مضحكة'],
-    reaction: 'ههه! كلنا نعرف ذاك الصديق الذي يرد بعد أسبوع.',
+    text: 'كيف ترد عادةً على رسالة فجأة؟',
+    options: ['على طول', 'بعد ساعة', 'أطنشها لين الليل', 'بمقطع أو صورة تضحك'],
+    reaction: 'ههه! كلنا نعرف هذاك الصاحب اللي يرد بعد أسبوع.',
   },
   {
-    text: 'ما مشروبي المفضل في أي وقت؟',
-    options: ['قهوة', 'شاي', 'عصير', 'ماء'],
-    reaction: 'اختيار موفق! ضعه في اختبارك واختبر من ينتبه لتفاصيلك.',
+    text: 'إيش مشروبك المفضل بأي وقت؟',
+    options: ['قهوة', 'شاي', 'عصير', 'موية'],
+    reaction: 'اختيار رايق! حطه باختبارك وشوف مين مركز بتفاصيلك.',
   },
   {
-    text: 'ما أسلوبي في الضحك كتابةً؟',
-    options: ['هههه', '😂😂', 'ههه طويلة جداً', 'أكتب «ضحكت»'],
-    reaction: 'الضحكة المكتوبة تفضح الشخصية! لنرَ إن كانوا يعرفونها.',
+    text: 'كيف تضحك لما تكتب؟',
+    options: ['هههه', '😂😂', 'ههههههه طويلة كثير', 'أكتب «ضحكت»'],
+    reaction: 'الضحكة بالكتابة تفضح الشخصية! خلينا نشوف إذا يعرفونها.',
   },
 ];
 
 export default function Home({ go }: { go: (p: string) => void }) {
   const [pokedLogo, setPokedLogo] = useState(false);
+  const [pokedAv, setPokedAv] = useState<number | null>(null);
   const [teaserIdx, setTeaserIdx] = useState(0);
   const [picked, setPicked] = useState(-1);
   const logoTimerRef = useRef<number | null>(null);
+  const avTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (logoTimerRef.current !== null) clearTimeout(logoTimerRef.current);
+      if (avTimerRef.current !== null) clearTimeout(avTimerRef.current);
     };
   }, []);
 
@@ -84,6 +83,14 @@ export default function Home({ go }: { go: (p: string) => void }) {
     requestAnimationFrame(() => setPokedLogo(true));
     if (logoTimerRef.current !== null) clearTimeout(logoTimerRef.current);
     logoTimerRef.current = window.setTimeout(() => setPokedLogo(false), 360);
+  };
+
+  const pokeAvatar = (idx: number) => {
+    sfx.tap();
+    setPokedAv(null);
+    requestAnimationFrame(() => setPokedAv(idx));
+    if (avTimerRef.current !== null) clearTimeout(avTimerRef.current);
+    avTimerRef.current = window.setTimeout(() => setPokedAv(null), 360);
   };
 
   return (
@@ -110,9 +117,36 @@ export default function Home({ go }: { go: (p: string) => void }) {
       </div>
 
       <div className="heroCard">
-        <Hero />
-        <h1 style={{ marginTop: 14 }}>إلى أي مدى تعرفني؟</h1>
-        <p style={{ margin: '8px 0 18px' }}>عشرة أسئلة تكشف مدى معرفتك بي!</p>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 4,
+          }}
+        >
+          {HERO_AVATARS.map((id, idx) => (
+            <span
+              key={id}
+              className={pokedAv === idx ? 'is-poked' : undefined}
+              onClick={() => pokeAvatar(idx)}
+              style={{
+                display: 'inline-flex',
+                borderRadius: '50%',
+                border: '3px solid var(--surface)',
+                boxShadow: '0 2px 8px rgba(24, 24, 27, 0.08)',
+                marginInlineStart: idx === 0 ? 0 : -14,
+                position: 'relative',
+                zIndex: idx === 1 ? 2 : 1,
+                cursor: 'pointer',
+              }}
+            >
+              <Avatar id={id} size={idx === 1 ? 76 : 62} />
+            </span>
+          ))}
+        </div>
+        <h1 style={{ marginTop: 14 }}>قد إيش تعرفني؟</h1>
+        <p style={{ margin: '8px 0 18px' }}>10 أسئلة تكشف إذا تعرفني صح ولا لا!</p>
         <button
           type="button"
           className="btn"
@@ -121,7 +155,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
             go('/create');
           }}
         >
-          أنشئ اختباري
+          جهّز اختباري
         </button>
         {import.meta.env.VITE_DEMO && (
           <button
@@ -135,23 +169,17 @@ export default function Home({ go }: { go: (p: string) => void }) {
           >
             <span className="btnIcon">
               <IconPlay size={18} />
-              <span>جرّب اختباراً جاهزاً</span>
+              <span>جرّب تحدي جاهز</span>
             </span>
           </button>
         )}
         <p className="muted" style={{ margin: '12px 0 0' }}>
-          بدون تسجيل · مجاني · يستغرق دقيقتين فقط
+          بدون تسجيل · مجاني · ياخذ دقيقتين بس
         </p>
       </div>
 
-      <div className="sceneRow">
-        <Popper />
-        <PhoneMock />
-        <Gift />
-      </div>
-
       <div className="quote">
-        <div className="muted">جرّب سؤالاً سريعاً</div>
+        <div className="muted">جرّب سؤال عالسريع</div>
         <b style={{ fontFamily: 'Cairo', fontSize: 20, display: 'block', marginTop: 4 }}>
           {teaser.text}
         </b>
@@ -181,7 +209,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           <button
             type="button"
             className="btn alt sm"
-            style={{ width: 'auto', minHeight: 36, padding: '6px 14px', fontSize: 13.5 }}
+            style={{ width: 'auto' }}
             onClick={() => {
               sfx.swap();
               setTeaserIdx(idx => (idx + 1) % TEASER_QUESTIONS.length);
@@ -190,7 +218,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           >
             <span className="btnIcon">
               <IconRefresh size={15} />
-              <span>سؤال آخر</span>
+              <span>سؤال ثاني</span>
             </span>
           </button>
         </div>
@@ -200,9 +228,9 @@ export default function Home({ go }: { go: (p: string) => void }) {
       <div className="steps">
         {STEPS.map((s, i) => (
           <div className="card step" key={s.title}>
-            <b style={{ background: s.bg }}>{s.icon}</b>
+            <b>{s.icon}</b>
             <div>
-              <span className="badge">الخطوة <span className="num">{i + 1}</span></span>
+              <span className="badge">خطوة <span className="num">{i + 1}</span></span>
               <h3 style={{ margin: '2px 0' }}>{s.title}</h3>
               <span className="muted">{s.desc}</span>
             </div>
@@ -218,7 +246,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           go('/create');
         }}
       >
-        ابدأ التحدي الآن
+        يلا نبدأ التحدي
       </button>
 
       <p
@@ -232,7 +260,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           margin: 0,
         }}
       >
-        <span>صُنع بكل حب لأجل الأصدقاء</span>
+        <span>انعمل بكل حب عشان الأصحاب</span>
         <IconHeart size={15} />
         <span>· بيناتنا</span>
       </p>

@@ -10,7 +10,7 @@ import {
   IconRefresh,
   IconSettings,
   IconShare,
-  IconSparkle,
+  IconShuffle,
   IconWhatsApp,
   Popper,
 } from '../Deco';
@@ -24,20 +24,20 @@ const STEPS = ['بطاقتك', 'الأسئلة', 'المشاركة'] as const;
 
 const CAT_LABEL: Record<Category, string> = {
   apps: 'التطبيقات',
-  chat: 'المحادثات',
+  chat: 'السوالف',
   games: 'الألعاب',
   memories: 'الذكريات',
-  prefs: 'التفضيلات',
+  prefs: 'الأذواق',
 };
 
 const AVATAR_LABEL: Record<string, string> = {
   p1: 'شخصية بهودي مرجاني',
-  p2: 'شخصية بلحية وكنزة خضراء',
-  p3: 'شخصية بشعر مموج ودبوس نجمة',
-  p4: 'شخصية بشعر مجعد ونظارة',
+  p2: 'شخصية بلحية وبلوزة خضراء',
+  p3: 'شخصية بشعر مموج وبنسة نجمة',
+  p4: 'شخصية بشعر كيرلي ونظارة',
   p5: 'شخصية بحجاب أخضر',
   p6: 'شخصية بكعكة شعر',
-  p7: 'شخصية بقبعة رياضية',
+  p7: 'شخصية بكاب رياضي',
   p8: 'شخصية بسماعات',
   a1: 'ثعلب لطيف',
   a2: 'قطة لطيفة',
@@ -130,7 +130,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
   useEffect(() => {
     if (step === 1 && prevReadyRef.current < 10 && readyCount === 10) {
       sfx.correct(4);
-      showToast('ممتاز! كل الأسئلة جاهزة للنشر', 'ok');
+      showToast('يا سلام! كل الأسئلة صارت جاهزة للنشر', 'ok');
     }
     prevReadyRef.current = readyCount;
   }, [step, readyCount]);
@@ -162,14 +162,14 @@ export default function Create({ go }: { go: (p: string) => void }) {
   const handleCopy = async (kind: 'link' | 'manage', value: string) => {
     const ok = await copyText(value);
     if (!ok) {
-      showToast('تعذر النسخ التلقائي، انسخ الرابط يدوياً', 'err');
+      showToast('ما قدرنا ننسخ تلقائي، انسخ الرابط بيدك', 'err');
       return;
     }
     setCopied(kind);
     sfx.copy();
     if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => setCopied(null), 2000);
-    showToast(kind === 'link' ? 'تم نسخ رابط التحدي' : 'تم نسخ رابط الإدارة', 'ok');
+    showToast(kind === 'link' ? 'نسخنا رابط التحدي' : 'نسخنا رابط الإدارة', 'ok');
   };
 
   const headerNav = (
@@ -190,7 +190,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
       >
         <IconBack size={20} />
       </button>
-      <div className="stepper" aria-label="خطوات إنشاء التحدي">
+      <div className="stepper" aria-label="خطوات تجهيز التحدي">
         {STEPS.map((label, idx) => (
           <div
             key={label}
@@ -210,7 +210,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
     return (
       <div className="wrap">
         {headerNav}
-        <h2>اختر اسمك ورمزك</h2>
+        <h2>اختار اسمك وشخصيتك</h2>
 
         <div className="card row" style={{ gap: 14 }}>
           <span
@@ -218,7 +218,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
             tabIndex={0}
             className={pokedAv ? 'is-poked' : undefined}
             style={{ display: 'inline-flex', cursor: 'pointer' }}
-            aria-label="تحريك الرمز الشخصي"
+            aria-label="حرّك الشخصية"
             onClick={() => {
               sfx.pop();
               setPokedAv(false);
@@ -244,7 +244,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
             <h3 style={{ margin: '6px 0 2px' }}>
               تحدي <bdi>{name.trim() || 'اسمك'}</bdi>
             </h3>
-            <span className="muted">عشرة أسئلة · كم تعرفني؟</span>
+            <span className="muted">10 أسئلة · قد إيش تعرفني؟</span>
           </div>
         </div>
 
@@ -269,12 +269,12 @@ export default function Create({ go }: { go: (p: string) => void }) {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="muted" style={{ fontWeight: 700 }}>
-              اختر رمزك الشخصي
+              اختار شخصيتك
             </span>
             <button
               type="button"
               className="btn alt sm"
-              style={{ width: 'auto', minHeight: 34, padding: '4px 12px', fontSize: 13 }}
+              style={{ width: 'auto' }}
               onClick={() => {
                 const pool = AVATARS.filter(a => a !== av);
                 const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -283,13 +283,13 @@ export default function Create({ go }: { go: (p: string) => void }) {
               }}
             >
               <span className="btnIcon">
-                <IconSparkle size={14} />
-                <span>رمز عشوائي</span>
+                <IconShuffle size={15} />
+                <span>شخصية عشوائية</span>
               </span>
             </button>
           </div>
 
-          <div className="avatars" role="group" aria-label="اختر رمزك الشخصي">
+          <div className="avatars" role="group" aria-label="اختار شخصيتك">
             {AVATARS.map(a => (
               <button
                 key={a}
@@ -308,7 +308,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
           </div>
 
           <button type="submit" className="btn" disabled={!name.trim()}>
-            استمر
+            كمّل
           </button>
         </form>
       </div>
@@ -319,7 +319,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
     return (
       <div className="wrap">
         {headerNav}
-        <h2>حدد الإجابة الصحيحة</h2>
+        <h2>حدد الإجابة الصح</h2>
 
         <div className="stickyBar">
           <div className="top" style={{ marginBottom: 4, flexWrap: 'wrap' }}>
@@ -344,23 +344,23 @@ export default function Create({ go }: { go: (p: string) => void }) {
                     focusTimerRef.current = window.setTimeout(() => setFocusIdx(null), 1200);
                   }}
                 >
-                  انتقل للسؤال <span className="num">{firstIncompleteIdx + 1}</span>
+                  روح للسؤال <span className="num">{firstIncompleteIdx + 1}</span>
                 </button>
               )}
               <button
                 type="button"
                 className="btn alt sm"
-                style={{ width: 'auto', minHeight: 36, padding: '6px 12px', fontSize: 13 }}
+                style={{ width: 'auto' }}
                 onClick={() => {
                   sfx.swap();
                   setQs(pickQuestions());
                   setAns(Array(10).fill(-1));
-                  showToast('تم توليد 10 أسئلة جديدة', 'ok');
+                  showToast('جبنا لك 10 أسئلة جديدة', 'ok');
                 }}
               >
                 <span className="btnIcon">
                   <IconRefresh size={15} />
-                  <span>بدّل كل الأسئلة</span>
+                  <span>غيّر كل الأسئلة</span>
                 </span>
               </button>
             </div>
@@ -387,12 +387,12 @@ export default function Create({ go }: { go: (p: string) => void }) {
             >
               <div className="top" style={{ marginBottom: 10 }}>
                 <span className="muted">
-                  السؤال <span className="num">{i + 1}</span> من{' '}
+                  سؤال <span className="num">{i + 1}</span> من{' '}
                   <span className="num">10</span>
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span className={'statusChip ' + (ready ? 'ok' : 'warn')}>
-                    {ready ? 'جاهز' : fieldsFilled ? 'اختر الإجابة' : 'أكمل الخيارات'}
+                    {ready ? 'جاهز' : fieldsFilled ? 'اختار الإجابة' : 'كمّل الخيارات'}
                   </span>
                   <span className="catChip">{CAT_LABEL[q.category]}</span>
                 </div>
@@ -415,7 +415,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
                     type="button"
                     className={'pickBtn' + (ans[i] === k ? ' on' : '')}
                     aria-pressed={ans[i] === k}
-                    aria-label={`تحديد الخيار ${k + 1} كإجابة صحيحة للسؤال ${i + 1}`}
+                    aria-label={`اختار الخيار ${k + 1} كإجابة صح للسؤال ${i + 1}`}
                     onClick={() => {
                       sfx.pop();
                       setAns(prev => prev.map((a, j) => (j === i ? k : a)));
@@ -426,7 +426,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
                   <input
                     value={o}
                     maxLength={60}
-                    placeholder={`الخيار ${k + 1}`}
+                    placeholder={`خيار ${k + 1}`}
                     aria-label={`نص الخيار ${k + 1} للسؤال ${i + 1}`}
                     onChange={e =>
                       edit(i, x => ({
@@ -452,7 +452,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
               >
                 <span className="btnIcon">
                   <IconRefresh size={16} />
-                  <span>استبدال السؤال</span>
+                  <span>بدّل هذا السؤال</span>
                 </span>
               </button>
             </div>
@@ -470,9 +470,9 @@ export default function Create({ go }: { go: (p: string) => void }) {
             }}
           >
             <IconClock size={18} />
-            <span>المؤقت لكل سؤال</span>
+            <span>الوقت لكل سؤال</span>
           </div>
-          <div className="segGroup" role="group" aria-label="اختر مدة المؤقت">
+          <div className="segGroup" role="group" aria-label="اختار مدة الوقت">
             {TIMER_OPTIONS.map(opt => (
               <button
                 key={opt.value}
@@ -498,7 +498,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
 
         {!valid && (
           <p className="muted" style={{ textAlign: 'center', margin: 0 }}>
-            أكمل نصوص الأسئلة والخيارات وحدد الإجابة الصحيحة لكل سؤال للمتابعة.
+            كمّل نصوص الأسئلة والخيارات وحدد الإجابة الصح لكل سؤال عشان نكمّل.
           </p>
         )}
 
@@ -508,7 +508,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
           disabled={!valid || busy}
           onClick={publish}
         >
-          {busy ? 'جارٍ النشر...' : 'تأكيد وانشر التحدي'}
+          {busy ? 'قاعدين ننشر...' : 'تأكيد وانشر التحدي'}
         </button>
       </div>
     );
@@ -516,7 +516,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
 
   const link = `${location.origin}/c/${cid}`;
   const manage = `${location.origin}/manage/${cid}#${secret}`;
-  const msg = `تحداك ${name.trim()}: إلى أي مدى تعرفني؟ ${link}`;
+  const msg = `يتحداك ${name.trim()}: قد إيش تعرفني؟ ${link}`;
 
   return (
     <div className="wrap">
@@ -529,7 +529,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
 
       <div className="card">
         <div className="muted" style={{ marginBottom: 6 }}>
-          رابط التحدي للأصدقاء
+          رابط التحدي للأصحاب
         </div>
         <div className="linkBox" dir="ltr">
           {link}
@@ -542,7 +542,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
           >
             <span className="btnIcon">
               {copied === 'link' ? <IconCheck size={18} /> : <IconCopy size={18} />}
-              <span>{copied === 'link' ? 'تم النسخ' : 'نسخ الرابط'}</span>
+              <span>{copied === 'link' ? 'اتنسخ!' : 'انسخ الرابط'}</span>
             </span>
           </button>
           <a
@@ -575,14 +575,14 @@ export default function Create({ go }: { go: (p: string) => void }) {
           >
             <span className="btnIcon">
               <IconShare size={18} />
-              <span>مشاركة عبر تطبيق آخر</span>
+              <span>شارك بتطبيق ثاني</span>
             </span>
           </button>
         )}
       </div>
 
       <div className="card">
-        <b>رابط الإدارة الخاص بك — احتفظ به ولا تشاركه:</b>
+        <b>رابط الإدارة الخاص فيك — احفظه ولا تشاركه مع أحد:</b>
         <div className="linkBox muted" dir="ltr" style={{ marginTop: 8 }}>
           {manage}
         </div>
@@ -598,7 +598,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
               ) : (
                 <IconCopy size={18} />
               )}
-              <span>{copied === 'manage' ? 'تم النسخ' : 'نسخ رابط الإدارة'}</span>
+              <span>{copied === 'manage' ? 'اتنسخ!' : 'انسخ رابط الإدارة'}</span>
             </span>
           </button>
           <button
@@ -608,7 +608,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
           >
             <span className="btnIcon">
               <IconSettings size={18} />
-              <span>فتح لوحة التحكم</span>
+              <span>افتح لوحة التحكم</span>
             </span>
           </button>
         </div>
@@ -617,7 +617,7 @@ export default function Create({ go }: { go: (p: string) => void }) {
       <button type="button" className="btn alt" onClick={() => go(`/c/${cid}`)}>
         <span className="btnIcon">
           <IconPlay size={18} />
-          <span>جرّب اللعب كصديق</span>
+          <span>جرّب تلعب كصديق</span>
         </span>
       </button>
       <button type="button" className="btn alt" onClick={() => go('/')}>

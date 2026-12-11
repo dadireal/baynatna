@@ -13,25 +13,7 @@ function drawHeart(x: CanvasRenderingContext2D, cx: number, cy: number, s: numbe
   x.bezierCurveTo(0, -s * 0.28, s * 0.06, -s * 0.44, s * 0.22, -s * 0.44);
   x.bezierCurveTo(s * 0.52, -s * 0.44, s * 0.56, -s * 0.02, 0, s * 0.36);
   x.closePath();
-  x.fillStyle = '#FFC857';
-  x.fill();
-  x.lineWidth = 3.5;
-  x.strokeStyle = '#FFFFFF';
-  x.stroke();
-  x.restore();
-}
-
-function drawSparkle(x: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, alpha: number) {
-  x.save();
-  x.globalAlpha = alpha;
-  x.fillStyle = color;
-  x.beginPath();
-  x.moveTo(cx, cy - r);
-  x.quadraticCurveTo(cx + r * 0.16, cy - r * 0.16, cx + r, cy);
-  x.quadraticCurveTo(cx + r * 0.16, cy + r * 0.16, cx, cy + r);
-  x.quadraticCurveTo(cx - r * 0.16, cy + r * 0.16, cx - r, cy);
-  x.quadraticCurveTo(cx - r * 0.16, cy - r * 0.16, cx, cy - r);
-  x.closePath();
+  x.fillStyle = '#D9482B';
   x.fill();
   x.restore();
 }
@@ -59,56 +41,41 @@ export async function makeCard(o: {
   x.direction = 'rtl';
   x.textAlign = 'center';
 
-  // Warm coral gradient background
-  const bg = x.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#EC5F48');
-  bg.addColorStop(0.55, '#DF5138');
-  bg.addColorStop(1, '#C43D25');
-  x.fillStyle = bg;
+  // Deep editorial ink background
+  x.fillStyle = '#18181B';
   x.fillRect(0, 0, W, H);
 
-  // Soft ambient accent circles
-  const topGlow = x.createRadialGradient(W * 0.85, H * 0.08, 20, W * 0.85, H * 0.08, 420);
-  topGlow.addColorStop(0, 'rgba(255, 224, 178, 0.28)');
-  topGlow.addColorStop(1, 'rgba(255, 224, 178, 0)');
-  x.fillStyle = topGlow;
+  // Subtle top architectural luminance lift (restrained, no loud colored blobs)
+  const lift = x.createRadialGradient(W / 2, 0, 40, W / 2, 0, 760);
+  lift.addColorStop(0, 'rgba(250, 247, 242, 0.06)');
+  lift.addColorStop(1, 'rgba(250, 247, 242, 0)');
+  x.fillStyle = lift;
   x.fillRect(0, 0, W, H);
 
-  const botGlow = x.createRadialGradient(W * 0.12, H * 0.92, 20, W * 0.12, H * 0.92, 460);
-  botGlow.addColorStop(0, 'rgba(255, 200, 87, 0.22)');
-  botGlow.addColorStop(1, 'rgba(255, 200, 87, 0)');
-  x.fillStyle = botGlow;
-  x.fillRect(0, 0, W, H);
-
-  // Subtle decorative border & corner geometric sparkles
+  // Crisp hairline inset frame
   x.save();
-  x.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-  x.lineWidth = 3;
+  x.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  x.lineWidth = 2;
   x.beginPath();
-  x.roundRect(36, 36, W - 72, H - 72, 46);
+  x.roundRect(40, 40, W - 80, H - 80, 40);
   x.stroke();
   x.restore();
 
-  drawSparkle(x, 150, 140, 18, '#FFC857', 0.72);
-  drawSparkle(x, 930, 175, 14, '#FFFFFF', 0.55);
-  drawSparkle(x, 165, 1080, 14, '#FFFFFF', 0.45);
-  drawSparkle(x, 915, 1040, 20, '#FFC857', 0.65);
-
   // Crisp brand mark
-  x.fillStyle = '#FFFFFF';
-  x.font = '800 66px Cairo, Tahoma, sans-serif';
+  x.fillStyle = '#FAF7F2';
+  x.font = '800 64px Cairo, Tahoma, sans-serif';
   const brandText = 'بيناتنا';
   const tw = x.measureText(brandText).width;
-  const heartSize = 46;
-  const gap = 22;
-  x.fillText(brandText, W / 2 + (heartSize + gap) / 2, 134);
-  drawHeart(x, W / 2 - (tw + gap) / 2, 114, heartSize);
+  const heartSize = 42;
+  const gap = 20;
+  x.fillText(brandText, W / 2 + (heartSize + gap) / 2, 136);
+  drawHeart(x, W / 2 - (tw + gap) / 2, 118, heartSize);
 
-  x.fillStyle = 'rgba(255, 241, 230, 0.92)';
-  x.font = '700 22px Cairo, Tahoma, sans-serif';
+  x.fillStyle = 'rgba(250, 247, 242, 0.56)';
+  x.font = '700 20px Cairo, Tahoma, sans-serif';
   x.fillText('B A Y N A T N A', W / 2, 174);
 
-  // Load crisp Avatar SVG and draw inside clean white framed ring
+  // Load crisp Avatar SVG and draw inside clean alabaster framed ring
   const svg = renderToStaticMarkup(<Avatar id={o.avatar} size={240} />).replace(
     '<svg',
     '<svg xmlns="http://www.w3.org/2000/svg"',
@@ -120,108 +87,101 @@ export async function makeCard(o: {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 
-  const ay = 338;
-  // Soft outer halo
+  const ay = 340;
   x.beginPath();
-  x.arc(W / 2, ay, 144, 0, Math.PI * 2);
-  x.fillStyle = 'rgba(255, 255, 255, 0.2)';
+  x.arc(W / 2, ay, 134, 0, Math.PI * 2);
+  x.fillStyle = 'rgba(250, 247, 242, 0.1)';
   x.fill();
 
-  // White ring with soft drop shadow
   x.save();
-  x.shadowColor = 'rgba(130, 32, 16, 0.25)';
-  x.shadowBlur = 28;
-  x.shadowOffsetY = 12;
+  x.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  x.shadowBlur = 24;
+  x.shadowOffsetY = 10;
   x.beginPath();
-  x.arc(W / 2, ay, 130, 0, Math.PI * 2);
-  x.fillStyle = '#FFFFFF';
+  x.arc(W / 2, ay, 126, 0, Math.PI * 2);
+  x.fillStyle = '#FAF7F2';
   x.fill();
   x.restore();
 
   // Clipped 240x240 avatar
   x.save();
   x.beginPath();
-  x.arc(W / 2, ay, 120, 0, Math.PI * 2);
+  x.arc(W / 2, ay, 118, 0, Math.PI * 2);
   x.clip();
-  x.drawImage(img, W / 2 - 120, ay - 120, 240, 240);
+  x.drawImage(img, W / 2 - 118, ay - 118, 236, 236);
   x.restore();
 
   // BiDi-safe participant nickname & creator challenge prompt
-  x.fillStyle = '#FFFFFF';
-  x.font = '800 58px Cairo, Tahoma, sans-serif';
-  x.fillText(bidi(o.nick), W / 2, 542, 920);
+  x.fillStyle = '#FAF7F2';
+  x.font = '800 56px Cairo, Tahoma, sans-serif';
+  x.fillText(bidi(o.nick), W / 2, 540, 920);
 
-  x.fillStyle = 'rgba(255, 246, 240, 0.94)';
-  x.font = '700 36px Almarai, Tahoma, sans-serif';
-  x.fillText(`كم تعرف ${bidi(o.creator)}؟`, W / 2, 602, 920);
+  x.fillStyle = 'rgba(250, 247, 242, 0.72)';
+  x.font = '700 34px Almarai, Tahoma, sans-serif';
+  x.fillText(`قد إيش تعرف ${bidi(o.creator)}؟`, W / 2, 598, 920);
 
-  // Crisp gold score ring
-  const cy = 876;
-  const ringR = 216;
+  // Crisp editorial gold score ring
+  const cy = 874;
+  const ringR = 214;
   const pct = Math.max(0, Math.min(100, Math.round(o.score)));
 
-  x.beginPath();
-  x.arc(W / 2, cy, 248, 0, Math.PI * 2);
-  x.fillStyle = 'rgba(255, 255, 255, 0.14)';
-  x.fill();
-
-  x.lineWidth = 42;
+  x.lineWidth = 36;
   x.lineCap = 'round';
-  x.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  x.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   x.beginPath();
   x.arc(W / 2, cy, ringR, 0, Math.PI * 2);
   x.stroke();
 
   if (pct > 0) {
-    const ringGrad = x.createLinearGradient(W / 2 - ringR, cy - ringR, W / 2 + ringR, cy + ringR);
-    ringGrad.addColorStop(0, '#FFE082');
-    ringGrad.addColorStop(1, '#FFC857');
-    x.strokeStyle = ringGrad;
+    x.strokeStyle = '#D49B2A';
     x.beginPath();
     x.arc(W / 2, cy, ringR, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * Math.PI * 2);
     x.stroke();
   }
 
   x.save();
-  x.shadowColor = 'rgba(130, 32, 16, 0.16)';
-  x.shadowBlur = 22;
+  x.shadowColor = 'rgba(0, 0, 0, 0.28)';
+  x.shadowBlur = 24;
   x.shadowOffsetY = 8;
   x.beginPath();
-  x.arc(W / 2, cy, 178, 0, Math.PI * 2);
-  x.fillStyle = '#FFFFFF';
+  x.arc(W / 2, cy, 176, 0, Math.PI * 2);
+  x.fillStyle = '#FAF7F2';
   x.fill();
   x.restore();
 
-  x.lineWidth = 4;
-  x.strokeStyle = '#FFF1E6';
+  x.lineWidth = 2;
+  x.strokeStyle = '#E7DFD5';
   x.beginPath();
-  x.arc(W / 2, cy, 172, 0, Math.PI * 2);
+  x.arc(W / 2, cy, 170, 0, Math.PI * 2);
   x.stroke();
 
-  x.fillStyle = '#D94E34';
-  x.font = '800 124px Cairo, Tahoma, sans-serif';
-  x.fillText(`${pct}%`, W / 2, cy + 44);
+  x.fillStyle = '#18181B';
+  x.font = '800 120px Cairo, Tahoma, sans-serif';
+  x.fillText(`${pct}%`, W / 2, cy + 42);
 
   // Bold title & correct count pill
-  x.fillStyle = '#FFFFFF';
-  x.font = '800 66px Cairo, Tahoma, sans-serif';
-  x.fillText(o.title, W / 2, 1192, 920);
+  x.fillStyle = '#FAF7F2';
+  x.font = '800 62px Cairo, Tahoma, sans-serif';
+  x.fillText(o.title, W / 2, 1188, 920);
 
   const correctCount = Math.max(0, Math.min(10, Math.round(pct / 10)));
-  const countText = `أجبت إجابة صحيحة على ${correctCount} من 10 أسئلة`;
-  x.font = '700 34px Almarai, Tahoma, sans-serif';
-  const pillW = Math.min(880, Math.max(520, x.measureText(countText).width + 72));
-  const pillH = 66;
+  const countText = `جبت ${correctCount} من 10 صح`;
+  x.font = '700 32px Almarai, Tahoma, sans-serif';
+  const pillW = Math.min(880, Math.max(480, x.measureText(countText).width + 72));
+  const pillH = 64;
   const pillX = (W - pillW) / 2;
-  const pillY = 1226;
+  const pillY = 1224;
 
-  x.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  x.fillStyle = 'rgba(255, 255, 255, 0.09)';
+  x.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  x.lineWidth = 1.5;
   x.beginPath();
-  x.roundRect(pillX, pillY, pillW, pillH, 33);
+  x.roundRect(pillX, pillY, pillW, pillH, 32);
   x.fill();
+  x.stroke();
 
-  x.fillStyle = '#FFFFFF';
-  x.fillText(countText, W / 2, pillY + 44, pillW - 40);
+  x.fillStyle = '#FAF7F2';
+  x.fillText(countText, W / 2, pillY + 43, pillW - 40);
 
   return c.toDataURL('image/png');
 }

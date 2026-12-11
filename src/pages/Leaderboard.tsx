@@ -72,7 +72,7 @@ export default function Leaderboard({
           go('/c/' + id);
         }}
       >
-        العودة إلى التحدي
+        ارجع للتحدي
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { Doodles, IconVolumeOff, IconVolumeOn } from './Deco';
+import { IconVolumeOff, IconVolumeOn } from './Deco';
 import { showToast, ToastHost } from './components/Toast';
 import { isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
 import Home from './pages/Home';
@@ -61,17 +61,16 @@ export default function App(): ReactElement {
 
   return (
     <>
-      <Doodles />
       <button
         type="button"
         className={'soundFab' + (soundOn ? '' : ' is-muted')}
         onClick={() => {
           const next = toggleSound();
           if (next) sfx.tap();
-          showToast(next ? 'تم تفعيل الصوت' : 'تم كتم الصوت');
+          showToast(next ? 'شغّلنا الصوت' : 'كتمنا الصوت');
         }}
         aria-pressed={soundOn}
-        aria-label={soundOn ? 'كتم الصوت' : 'تفعيل الصوت'}
+        aria-label={soundOn ? 'اكتم الصوت' : 'شغّل الصوت'}
       >
         {soundOn ? <IconVolumeOn size={20} /> : <IconVolumeOff size={20} />}
       </button>

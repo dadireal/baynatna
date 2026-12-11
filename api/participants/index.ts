@@ -4,7 +4,7 @@ export default handler('POST', async (req) => {
   const nick = str(req.body?.nickname, 24), nickKey = nick.toLowerCase();
   if (!c.settings.allowReplay) {
     const dup = await db.collection('participants').where('challengeId', '==', challengeId).where('nickKey', '==', nickKey).limit(1).get();
-    if (!dup.empty) throw new HttpError(409, 'هذا الاسم شارك في التحدي من قبل. اختر اسماً آخر');
+    if (!dup.empty) throw new HttpError(409, 'الاسم هذا شارك قبل كذا، اختار اسم ثاني');
   }
   const pid = newId(12);
   await db.collection('participants').doc(pid).set({ challengeId, nickname: nick, nickKey,

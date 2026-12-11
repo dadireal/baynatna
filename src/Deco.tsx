@@ -1,4 +1,30 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import {
+  ArrowRight,
+  Award,
+  Check,
+  Clock,
+  Copy,
+  Crown,
+  Flame,
+  Gift as LucideGift,
+  Heart,
+  MessageCircle,
+  PartyPopper,
+  PenLine,
+  Play,
+  RotateCw,
+  Settings2,
+  Share2,
+  Shuffle,
+  Star,
+  Trash2,
+  Trophy as LucideTrophy,
+  Volume2,
+  VolumeX,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { sfx } from './sound';
 
 const COLORS = ['#FF6B57', '#FFC857', '#78A083', '#D94E34', '#FFB7A8'];
@@ -9,230 +35,47 @@ export interface IconProps {
   className?: string;
 }
 
-function SvgIcon({
-  size = 20,
-  className,
-  children,
-}: IconProps & { children: React.ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-      style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
-    >
-      {children}
-    </svg>
-  );
+const ICON_STYLE: CSSProperties = {
+  display: 'inline-block',
+  verticalAlign: 'middle',
+  flexShrink: 0,
+};
+
+function makeIcon(IconComponent: LucideIcon) {
+  return function WrappedIcon({ size = 20, className }: IconProps) {
+    return (
+      <IconComponent
+        size={size}
+        strokeWidth={size <= 16 ? 2 : 1.85}
+        className={className}
+        style={ICON_STYLE}
+        aria-hidden="true"
+      />
+    );
+  };
 }
 
-export const IconHeart = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M12 20.5s-7.5-4.7-9.2-9.2C1.6 8 3.6 4.8 6.9 4.5c2-.2 3.8.9 5.1 2.6 1.3-1.7 3.1-2.8 5.1-2.6 3.3.3 5.3 3.5 4.1 6.8-1.7 4.5-9.2 9.2-9.2 9.2z"
-      fill="currentColor"
-      fillOpacity="0.2"
-    />
-  </SvgIcon>
-);
-
-export const IconSparkle = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1L12 3z"
-      fill="#FFC857"
-      fillOpacity="0.4"
-    />
-    <path d="M19 3v3M20.5 4.5h-3M5 17v2.5M6.25 18.25h-2.5" />
-  </SvgIcon>
-);
-
-export const IconStar = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.2z"
-      fill="#FFC857"
-      fillOpacity="0.45"
-    />
-  </SvgIcon>
-);
-
-export const IconPen = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M15.8 4.4l3.8 3.8L8.4 19.4l-4.6.8.8-4.6L15.8 4.4z"
-      fill="currentColor"
-      fillOpacity="0.16"
-    />
-    <path d="M13.5 6.7l3.8 3.8" />
-  </SvgIcon>
-);
-
-export const IconShare = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="18" cy="5.5" r="2.5" fill="currentColor" fillOpacity="0.18" />
-    <circle cx="6" cy="12" r="2.5" fill="currentColor" fillOpacity="0.18" />
-    <circle cx="18" cy="18.5" r="2.5" fill="currentColor" fillOpacity="0.18" />
-    <path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1" />
-  </SvgIcon>
-);
-
-export const IconTrophy = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M7 4h10v6a5 5 0 0 1-10 0V4z"
-      fill="#FFC857"
-      fillOpacity="0.4"
-    />
-    <path d="M7 6H4.5a2 2 0 0 0-2 2v1a3.5 3.5 0 0 0 3.5 3.5H7M17 6h2.5a2 2 0 0 1 2 2v1a3.5 3.5 0 0 1-3.5 3.5H17" />
-    <path d="M12 15v4M8.5 20h7" />
-  </SvgIcon>
-);
-
-export const IconCopy = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <rect
-      x="9"
-      y="9"
-      width="11"
-      height="11"
-      rx="2.5"
-      fill="currentColor"
-      fillOpacity="0.16"
-    />
-    <path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5" />
-  </SvgIcon>
-);
-
-export const IconCheck = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.15" stroke="none" />
-    <path d="M5.5 12.5l4.2 4.2 8.8-9" />
-  </SvgIcon>
-);
-
-export const IconClose = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.14" stroke="none" />
-    <path d="M7 7l10 10M17 7L7 17" />
-  </SvgIcon>
-);
-
-export const IconWhatsApp = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M12 3a9 9 0 0 0-7.7 13.6L3.2 21l4.6-1.1A9 9 0 1 0 12 3z"
-      fill="currentColor"
-      fillOpacity="0.16"
-    />
-    <path d="M9.4 8.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.5c.2-.1.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.6.4-1.6.6-2.8.2-1.8-.6-3.7-2.4-4.7-4.3-.6-1.1-.5-2.1-.2-2.6z" />
-  </SvgIcon>
-);
-
-export const IconBack = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.12" stroke="none" />
-    <path d="M6 12h12M13 7l5 5-5 5" />
-  </SvgIcon>
-);
-
-export const IconRefresh = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="7" fill="currentColor" fillOpacity="0.12" stroke="none" />
-    <path d="M20 11a8 8 0 0 0-14.5-4.3M4 4.5v3.8h3.8" />
-    <path d="M4 13a8 8 0 0 0 14.5 4.3M20 19.5v-3.8h-3.8" />
-  </SvgIcon>
-);
-
-export const IconClock = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.15" />
-    <path d="M12 7.5V12l3 2" />
-  </SvgIcon>
-);
-
-export const IconPlay = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M7 5.2c0-.9 1-1.5 1.8-1l10.5 6.8c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1V5.2z"
-      fill="currentColor"
-      fillOpacity="0.2"
-    />
-  </SvgIcon>
-);
-
-export const IconSettings = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <circle cx="12" cy="12" r="3" fill="currentColor" fillOpacity="0.22" />
-    <path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3h.1a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8v.1a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.65 1.65 0 0 0-1.4 1z" />
-  </SvgIcon>
-);
-
-export const IconTrash = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M5.5 7h13l-.9 12a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 7z"
-      fill="currentColor"
-      fillOpacity="0.16"
-    />
-    <path d="M4 7h16M9.5 7V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V7M10 11.5v5M14 11.5v5" />
-  </SvgIcon>
-);
-
-export const IconCrown = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M3.5 8l4.2 4 4.3-6 4.3 6 4.2-4-1.7 9.5H5.2L3.5 8z"
-      fill="#FFC857"
-      fillOpacity="0.45"
-    />
-    <path d="M5.5 20.5h13" />
-  </SvgIcon>
-);
-
-export const IconVolumeOn = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M11 5L6.5 9H3.5v6h3L11 19V5z"
-      fill="currentColor"
-      fillOpacity="0.18"
-    />
-    <path d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4M17.9 6.2a8.2 8.2 0 0 1 0 11.6" />
-  </SvgIcon>
-);
-
-export const IconVolumeOff = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M11 5L6.5 9H3.5v6h3L11 19V5z"
-      fill="currentColor"
-      fillOpacity="0.14"
-    />
-    <path d="M16 9.5l5 5M21 9.5l-5 5" />
-  </SvgIcon>
-);
-
-export const IconFlame = ({ size = 20, className }: IconProps) => (
-  <SvgIcon size={size} className={className}>
-    <path
-      d="M12.4 2.8c.5 3.1-2 4.7-2.2 7.2 1.2-.5 2-1.6 2.2-2.9 2.7 1.7 4.6 4.4 4.6 7.4a5.5 5.5 0 1 1-11 0c0-3.8 2.6-7.6 6.4-11.7z"
-      fill="#FF6B57"
-      fillOpacity="0.28"
-    />
-    <path
-      d="M12 19a2.6 2.6 0 0 0 2.6-2.7c0-1.5-1-2.7-2.3-3.5-.2 1-.9 1.6-1.6 1.8-.3-1.1-.1-2.1.5-3-1.1 1.1-1.8 2.6-1.8 4.2A2.9 2.9 0 0 0 12 19z"
-      fill="#FFC857"
-      stroke="none"
-    />
-  </SvgIcon>
-);
+export const IconHeart = makeIcon(Heart);
+export const IconShuffle = makeIcon(Shuffle);
+export const IconStar = makeIcon(Star);
+export const IconPen = makeIcon(PenLine);
+export const IconShare = makeIcon(Share2);
+export const IconTrophy = makeIcon(LucideTrophy);
+export const IconCopy = makeIcon(Copy);
+export const IconCheck = makeIcon(Check);
+export const IconClose = makeIcon(X);
+export const IconWhatsApp = makeIcon(MessageCircle);
+export const IconBack = makeIcon(ArrowRight);
+export const IconRefresh = makeIcon(RotateCw);
+export const IconClock = makeIcon(Clock);
+export const IconPlay = makeIcon(Play);
+export const IconSettings = makeIcon(Settings2);
+export const IconTrash = makeIcon(Trash2);
+export const IconCrown = makeIcon(Crown);
+export const IconVolumeOn = makeIcon(Volume2);
+export const IconVolumeOff = makeIcon(VolumeX);
+export const IconFlame = makeIcon(Flame);
+export const IconAward = makeIcon(Award);
 
 const SPARK_DIRS: [string, string, string][] = [
   ['0px', '-38px', '#FFC857'],
@@ -265,13 +108,13 @@ export const SparkleBurst = () => (
 
 export const IconMedal = ({
   rank,
-  size = 20,
+  size = 22,
   className,
 }: IconProps & { rank: 1 | 2 | 3 }) => {
   const palette = {
-    1: { fill: '#FFC857', inner: '#FFF0C2', ribbon: '#FF6B57', stroke: '#1E2538' },
-    2: { fill: '#D5DCE6', inner: '#F4F7FB', ribbon: '#78A083', stroke: '#1E2538' },
-    3: { fill: '#E8A87C', inner: '#FCE6D4', ribbon: '#FFC857', stroke: '#1E2538' },
+    1: { bg: '#D49B2A', ring: '#F3D58D', text: '#FFFFFF' },
+    2: { bg: '#8E97A4', ring: '#D7DCE3', text: '#FFFFFF' },
+    3: { bg: '#B97A4A', ring: '#E6C2A3', text: '#FFFFFF' },
   }[rank];
   return (
     <svg
@@ -279,18 +122,24 @@ export const IconMedal = ({
       width={size}
       height={size}
       fill="none"
-      stroke={palette.stroke}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       aria-hidden="true"
-      style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
+      style={ICON_STYLE}
     >
-      <path d="M7.5 3h9l-2 6h-5l-2-6z" fill={palette.ribbon} />
-      <circle cx="12" cy="14.5" r="6.5" fill={palette.fill} />
-      <circle cx="12" cy="14.5" r="4.2" fill={palette.inner} stroke="none" />
-      <path d="M12 12.1l.8 1.6 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2.8-1.6z" fill={palette.fill} stroke="none" />
+      <circle cx="12" cy="12" r="10.5" fill={palette.bg} />
+      <circle cx="12" cy="12" r="8.25" stroke={palette.ring} strokeWidth="1.2" strokeOpacity="0.85" />
+      <text
+        x="12"
+        y="15.8"
+        textAnchor="middle"
+        fontFamily="Cairo, Tahoma, sans-serif"
+        fontWeight="800"
+        fontSize="11.5"
+        fill={palette.text}
+        style={{ fontVariantNumeric: 'tabular-nums' }}
+      >
+        {rank}
+      </text>
     </svg>
   );
 };
@@ -436,7 +285,7 @@ export function Avatar({
         width={size}
         height={size}
         className={className}
-        style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '50%' }}
+        style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '50%', flexShrink: 0 }}
         aria-hidden="true"
       >
         <defs>
@@ -610,7 +459,7 @@ export function Avatar({
       width={size}
       height={size}
       className={className}
-      style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '50%' }}
+      style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '50%', flexShrink: 0 }}
       aria-hidden="true"
     >
       <defs>
@@ -791,78 +640,71 @@ export function Hero() {
   );
 }
 
-export const Doodles = () => (
-  <svg
-    className="doodles"
-    viewBox="0 0 400 800"
-    preserveAspectRatio="xMidYMid slice"
-    aria-hidden="true"
-  >
-    {/* Restraint: light geometric stars, hearts, and dots tucked cleanly along outer margins */}
-    <path d="M36 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC857" opacity="0.55" />
-    <path d="M362 210l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#FFC857" opacity="0.5" />
-    <path d="M42 540l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#78A083" opacity="0.45" />
-    <path d="M356 660l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FF6B57" opacity="0.45" />
-    <path d="M350 92c-7-5-4-11 0-6 4-5 7 1 0 6z" fill="#FF6B57" opacity="0.42" transform="scale(1.4) translate(-100 -26)" />
-    <path d="M34 340c-7-5-4-11 0-6 4-5 7 1 0 6z" fill="#FF6B57" opacity="0.38" transform="scale(1.3) translate(-8 -78)" />
-    <circle cx="366" cy="430" r="5" fill="#78A083" opacity="0.4" />
-    <circle cx="28" cy="210" r="4.5" fill="#FF6B57" opacity="0.38" />
-    <circle cx="348" cy="545" r="4" fill="#FFC857" opacity="0.55" />
-    <circle cx="48" cy="690" r="5" fill="#FFC857" opacity="0.5" />
-  </svg>
+export const Doodles = () => null;
+
+function EditorialMedallion({
+  size,
+  bg,
+  border,
+  color,
+  Icon,
+}: {
+  size: number;
+  bg: string;
+  border: string;
+  color: string;
+  Icon: LucideIcon;
+}) {
+  const iconSize = Math.max(20, Math.round(size * 0.46));
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        background: bg,
+        border: `1.5px solid ${border}`,
+        color,
+        flexShrink: 0,
+      }}
+    >
+      <Icon size={iconSize} strokeWidth={1.75} />
+    </span>
+  );
+}
+
+export const Gift = ({ size = 84 }: { size?: number }) => (
+  <EditorialMedallion
+    size={size}
+    bg="rgba(217, 78, 52, 0.09)"
+    border="rgba(217, 78, 52, 0.22)"
+    color="#D94E34"
+    Icon={LucideGift}
+  />
 );
 
-export const Gift = ({ size = 96 }: { size?: number }) => (
-  <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-    <rect x="20" y="46" width="60" height="42" rx="9" fill="#FF6B57" />
-    <rect x="20" y="46" width="60" height="8" fill="#D94E34" opacity="0.28" />
-    <rect x="14" y="33" width="72" height="16" rx="7" fill="#D94E34" />
-    <rect x="44" y="33" width="12" height="55" fill="#FFC857" />
-    <path
-      d="M50 33C31 14 21 28 38 33zM50 33C69 14 79 28 62 33z"
-      fill="#FFC857"
-      stroke="#E5A230"
-      strokeWidth="2.2"
-      strokeLinejoin="round"
-    />
-    <circle cx="50" cy="33" r="4.5" fill="#E5A230" />
-    <path d="M84 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM13 57l1.5 3.8 3.8 1.5-3.8 1.5-1.5 3.8-1.5-3.8-3.8-1.5 3.8-1.5z" fill="#FFC857" />
-  </svg>
+export const Popper = ({ size = 84 }: { size?: number }) => (
+  <EditorialMedallion
+    size={size}
+    bg="rgba(255, 107, 87, 0.1)"
+    border="rgba(255, 107, 87, 0.24)"
+    color="#D94E34"
+    Icon={PartyPopper}
+  />
 );
 
-export const Popper = ({ size = 100 }: { size?: number }) => (
-  <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-    <polygon points="14,90 31,40 62,71" fill="#FFC857" stroke="#E5A230" strokeWidth="2.5" strokeLinejoin="round" />
-    <path d="M23 65l21 12M28 52l21 19" stroke="#FF6B57" strokeWidth="4" strokeLinecap="round" />
-    <circle cx="60" cy="26" r="4.2" fill="#FF6B57" />
-    <circle cx="80" cy="44" r="4" fill="#78A083" />
-    <rect x="69" y="14" width="9" height="5" rx="2.2" fill="#D94E34" transform="rotate(28 73 16)" />
-    <path d="M48 34q8-15 21-8M62 56q17-4 23 8" stroke="#78A083" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <path d="M84 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFC857" />
-  </svg>
-);
-
-export const Trophy = ({ size = 90 }: { size?: number }) => (
-  <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-    <path
-      d="M30 26H17q0 19 15 21M70 26h13q0 19-15 21"
-      fill="none"
-      stroke="#E5A230"
-      strokeWidth="4"
-      strokeLinecap="round"
-    />
-    <path
-      d="M30 17h40v23q0 24-20 28q-20-4-20-28z"
-      fill="#FFC857"
-      stroke="#E5A230"
-      strokeWidth="3"
-      strokeLinejoin="round"
-    />
-    <path d="M36 24v15q0 12 8 18" stroke="#FFF4C8" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" />
-    <rect x="45" y="66" width="10" height="14" fill="#E5A230" />
-    <rect x="31" y="79" width="38" height="10" rx="4.5" fill="#D94E34" />
-    <path d="M50 28l2.8 6.3 6.8.9-4.9 4.7 1.2 6.8-5.9-3.2-5.9 3.2 1.2-6.8-4.9-4.7 6.8-.9z" fill="#FFF9F2" />
-  </svg>
+export const Trophy = ({ size = 84 }: { size?: number }) => (
+  <EditorialMedallion
+    size={size}
+    bg="rgba(212, 155, 42, 0.12)"
+    border="rgba(212, 155, 42, 0.28)"
+    color="#B8831C"
+    Icon={LucideTrophy}
+  />
 );
 
 export const PhoneMock = () => (
@@ -872,10 +714,10 @@ export const PhoneMock = () => (
       <i style={{ transform: 'scaleX(0.3)' }} />
     </div>
     <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-      السؤال 3 من 10
+      سؤال 3 من 10
     </div>
     <b style={{ fontFamily: 'Cairo, Tahoma, sans-serif', fontSize: 15, display: 'block', lineHeight: 1.45, marginTop: 2 }}>
-      ما اللعبة التي أتحدث عنها كثيراً؟
+      إيش اللعبة اللي دايماً أتكلم عنها؟
     </b>
     {['فيفا', 'ببجي', 'ماين كرافت'].map((t, i) => (
       <div key={t} className={`mini${i === 1 ? ' ok' : ''}`}>

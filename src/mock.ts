@@ -118,11 +118,11 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
 
   if (u === '/api/participants') {
     const c = challenges[b.challengeId];
-    if (!c) return err('التحدي غير موجود', 404);
+    if (!c) return err('التحدي مش موجود', 404);
     const nickname = String(b.nickname ?? '').trim();
     const nickKey = nickname.toLowerCase();
     if (!c.pub.settings.allowReplay && Object.values(c.parts).some(p => p.nickKey === nickKey)) {
-      return err('هذا الاسم شارك في التحدي من قبل. اختر اسماً آخر', 409);
+      return err('الاسم هذا شارك قبل كذا، اختار اسم ثاني', 409);
     }
     const id = 'p' + Math.random().toString(36).slice(2, 10);
     c.parts[id] = { nickname, nickKey, avatar: b.avatar, answers: {}, finished: false };
@@ -132,9 +132,9 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   const mAns = u.match(/^\/api\/challenges\/([\w-]+)\/answer$/);
   if (mAns) {
     const c = challenges[mAns[1]];
-    if (!c) return err('التحدي غير موجود', 404);
+    if (!c) return err('التحدي مش موجود', 404);
     const p = c.parts[b.participantId];
-    if (!p) return err('المشارك غير موجود', 404);
+    if (!p) return err('المشارك مش موجود', 404);
     p.answers[b.questionIndex] = b.choice;
     const ci = c.key[b.questionIndex];
     const done = Object.keys(p.answers).length === 10;
@@ -149,8 +149,8 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   const mBoard = u.match(/^\/api\/challenges\/([\w-]+)\/leaderboard$/);
   if (mBoard) {
     const c = challenges[mBoard[1]];
-    if (!c) return err('التحدي غير موجود', 404);
-    if (!c.pub.settings.leaderboard) return err('لوحة الصدارة غير مفعلة', 403);
+    if (!c) return err('التحدي مش موجود', 404);
+    if (!c.pub.settings.leaderboard) return err('لوحة الصدارة مش مفعلة', 403);
     return json({ creatorName: c.pub.creatorName, rows: stats(c).results });
   }
 
@@ -158,7 +158,7 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   if (mManage) {
     const id = mManage[1];
     const c = challenges[id];
-    if (!c || b.secret !== c.secret) return err('رابط الإدارة غير صالح', 403);
+    if (!c || b.secret !== c.secret) return err('رابط الإدارة مش مضبوط', 403);
     if (b.action === 'delete') {
       delete challenges[id];
       return json({ deleted: true });
@@ -182,11 +182,11 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   const mGet = u.match(/^\/api\/challenges\/([\w-]+)$/);
   if (mGet) {
     const c = challenges[mGet[1]];
-    if (!c) return err('التحدي غير موجود', 404);
+    if (!c) return err('التحدي مش موجود', 404);
     return json(c.pub);
   }
 
-  return err('غير موجود', 404);
+  return err('مش موجود', 404);
 }) as typeof fetch;
 
 export {};

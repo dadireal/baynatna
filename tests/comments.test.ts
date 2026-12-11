@@ -19,31 +19,31 @@ describe('getAnswerComment', () => {
       expectedKeyPart: string;
     }[] = [
       {
-        q: makeQuestion('p1', 'prefs', 'ما النشاط الذي أفضله في وقت الفراغ؟', ['النوم', 'المشي', 'مشاهدة المسلسلات', 'لقاء الأصدقاء']),
+        q: makeQuestion('p1', 'prefs', 'ايش أحب أسوي لما أكون فاضي؟', ['النوم', 'المشي', 'أتابع مسلسلات', 'أقلب في إنستغرام']),
         choice: 0,
         correctIndex: 0,
         expectedKeyPart: 'ans-sleep-ok',
       },
       {
-        q: makeQuestion('p2', 'prefs', 'ما مشروبي المفضل؟', ['قهوة', 'شاي', 'عصير', 'ماء']),
+        q: makeQuestion('p2', 'prefs', 'ايش مشروبي المفضل؟', ['قهوة', 'شاي', 'عصير طبيعي', 'مشروب غازي']),
         choice: 0,
         correctIndex: 1,
         expectedKeyPart: 'ans-coffee-bad',
       },
       {
-        q: makeQuestion('a1', 'apps', 'ما التطبيق الذي أستخدمه أكثر؟', ['إنستغرام', 'واتساب', 'تيك توك', 'يوتيوب']),
+        q: makeQuestion('a1', 'apps', 'ايش أكثر تطبيق أفتحه طول اليوم؟', ['إنستغرام', 'واتساب', 'تيك توك', 'يوتيوب']),
         choice: 2,
         correctIndex: 2,
         expectedKeyPart: 'ans-tiktok-ok',
       },
       {
-        q: makeQuestion('c2', 'chat', 'كيف أرد عادةً على رسالة مفاجئة؟', ['فوراً', 'بعد ساعة', 'أتجاهلها حتى المساء', 'بصورة مضحكة']),
+        q: makeQuestion('c2', 'chat', 'لو جتني رسالة فجأة، كيف أرد؟', ['على طول', 'بعد شوي', 'أقرأها وأسحب عليها', 'بإيموجي أو ميم']),
         choice: 2,
         correctIndex: 0,
         expectedKeyPart: 'ans-ghosting-bad',
       },
       {
-        q: makeQuestion('a4', 'apps', 'متى أكون أكثر نشاطاً على الهاتف؟', ['الصباح', 'الظهيرة', 'المساء', 'بعد منتصف الليل']),
+        q: makeQuestion('a4', 'apps', 'متى أكون صاحي ومصحصح في القروب؟', ['الصبح', 'الظهر', 'المساء', 'بعد نص الليل']),
         choice: 3,
         correctIndex: 3,
         expectedKeyPart: 'ans-night-owl-ok',

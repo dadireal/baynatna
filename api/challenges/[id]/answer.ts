@@ -3,14 +3,14 @@ import { db, handler, HttpError, loadPublic, str } from '../../_lib/core.js';
 export default handler('POST', async (req) => {
   const id = str(req.query.id, 30), pid = str(req.body?.participantId, 30);
   const qi = Number(req.body?.questionIndex), choice = Number(req.body?.choice);
-  if (!Number.isInteger(qi) || qi < 0 || qi > 9 || !Number.isInteger(choice) || choice < -1 || choice > 3) throw new HttpError(400, 'بيانات غير صالحة');
+  if (!Number.isInteger(qi) || qi < 0 || qi > 9 || !Number.isInteger(choice) || choice < -1 || choice > 3) throw new HttpError(400, 'البيانات مش مضبوطة');
   await loadPublic(id);
   const pRef = db.collection('participants').doc(pid), kRef = db.collection('challenges_private').doc(id);
   return db.runTransaction(async (t) => {
     const [p, k] = await Promise.all([t.get(pRef), t.get(kRef)]);
-    if (!p.exists || p.data()!.challengeId !== id) throw new HttpError(404, 'المشارك غير موجود');
+    if (!p.exists || p.data()!.challengeId !== id) throw new HttpError(404, 'المشارك مش موجود');
     const answers = p.data()!.answers as Record<string, number>;
-    if (String(qi) in answers) throw new HttpError(409, 'سبق تثبيت هذه الإجابة');
+    if (String(qi) in answers) throw new HttpError(409, 'الإجابة هذي مسجلة من قبل');
     const correctIndex = k.data()!.answerKey[qi] as number;
     answers[String(qi)] = choice;
     const done = Object.keys(answers).length === 10;

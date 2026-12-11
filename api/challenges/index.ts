@@ -2,10 +2,10 @@ import { db, handler, hashSecret, HttpError, newId, str } from '../_lib/core.js'
 export default handler('POST', async (req) => {
   const b = req.body ?? {};
   const qs = b.questions, ans = b.answers;
-  if (!Array.isArray(qs) || qs.length !== 10 || !Array.isArray(ans) || ans.length !== 10) throw new HttpError(400, 'يجب أن يحتوي التحدي على 10 أسئلة');
+  if (!Array.isArray(qs) || qs.length !== 10 || !Array.isArray(ans) || ans.length !== 10) throw new HttpError(400, 'التحدي لازم يكون فيه 10 أسئلة');
   const questions = qs.map((x: any, i: number) => {
-    const options = Array.isArray(x.options) && x.options.length === 4 ? x.options.map((o: unknown) => str(o, 60)) : (() => { throw new HttpError(400, 'أربعة خيارات لكل سؤال'); })();
-    if (!Number.isInteger(ans[i]) || ans[i] < 0 || ans[i] > 3) throw new HttpError(400, 'اختر الإجابة الصحيحة لكل سؤال');
+    const options = Array.isArray(x.options) && x.options.length === 4 ? x.options.map((o: unknown) => str(o, 60)) : (() => { throw new HttpError(400, 'لازم 4 خيارات لكل سؤال'); })();
+    if (!Number.isInteger(ans[i]) || ans[i] < 0 || ans[i] > 3) throw new HttpError(400, 'اختار الإجابة الصح لكل سؤال');
     return { id: str(x.id, 20), category: str(x.category, 20), text: str(x.text, 160), options };
   });
   const s = b.settings ?? {};

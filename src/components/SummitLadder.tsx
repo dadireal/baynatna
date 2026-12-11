@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, IconCrown, IconMedal, IconPlay, IconSparkle } from '../Deco';
+import { Avatar, IconCrown, IconMedal, IconPlay, IconStar } from '../Deco';
 import { sfx } from '../sound';
 
 export interface LadderRow {
@@ -131,7 +131,7 @@ export function SummitLadder({
         {showStartCta && (
           <div className="summitRung summitRung--you">
             <span className="summitRank" aria-hidden="true">
-              <IconSparkle size={16} />
+              <IconStar size={16} />
             </span>
             <div className="summitPlayer">
               <span className="summitName">

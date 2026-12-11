@@ -42,12 +42,12 @@ const OPTION_DELAYS = [0, 40, 70, 95] as const;
 
 const AVATAR_LABEL: Record<string, string> = {
   p1: 'شخصية بهودي مرجاني',
-  p2: 'شخصية بلحية وكنزة خضراء',
-  p3: 'شخصية بشعر مموج ودبوس نجمة',
-  p4: 'شخصية بشعر مجعد ونظارة',
+  p2: 'شخصية بلحية وبلوزة خضراء',
+  p3: 'شخصية بشعر مموج وبنسة نجمة',
+  p4: 'شخصية بشعر كيرلي ونظارة',
   p5: 'شخصية بحجاب أخضر',
   p6: 'شخصية بكعكة شعر',
-  p7: 'شخصية بقبعة رياضية',
+  p7: 'شخصية بكاب رياضي',
   p8: 'شخصية بسماعات',
   a1: 'ثعلب لطيف',
   a2: 'قطة لطيفة',
@@ -374,7 +374,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
 
   if (!c) {
     return (
-      <div className="wrap" aria-busy="true" aria-label="جارٍ تحميل التحدي">
+      <div className="wrap" aria-busy="true" aria-label="قاعدين نحمّل التحدي">
         <div className="skelCard">
           <div
             className="skel"
@@ -469,10 +469,10 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         </div>
 
         <h2 style={{ textAlign: 'center' }}>
-          تحدي <bdi>{c.creatorName}</bdi>: كم تعرفني؟
+          تحدي <bdi>{c.creatorName}</bdi>: قد إيش تعرفني؟
         </h2>
         <p className="muted" style={{ textAlign: 'center', margin: 0 }}>
-          عشرة أسئلة ·{' '}
+          10 أسئلة ·{' '}
           {c.settings.timer ? (
             <>
               <span className="num">{c.settings.timer}</span> ثانية لكل سؤال
@@ -491,7 +491,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         >
           <input
             type="text"
-            placeholder="اكتب اسمك لنبدأ التحدي"
+            placeholder="اكتب اسمك عشان نبدأ"
             maxLength={24}
             value={nick}
             onChange={e => setNick(e.target.value)}
@@ -500,7 +500,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             aria-label="اسمك"
           />
 
-          <div className="avatars" role="group" aria-label="اختر رمزك الشخصي">
+          <div className="avatars" role="group" aria-label="اختار شخصيتك">
             {AVATARS.map(a => (
               <button
                 key={a}
@@ -529,7 +529,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             className="btn"
             disabled={!nick.trim() || joining}
           >
-            {joining ? 'جارٍ البدء...' : 'ابدأ التحدي'}
+            {joining ? 'قاعدين نبدأ...' : 'يلا نبدأ التحدي'}
           </button>
         </form>
       </div>
@@ -538,14 +538,14 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
 
   if (done && score !== undefined) {
     const cleanNick = nick.trim();
-    const msg = `حصلت على ${score}% في تحدي ${c.creatorName}! جرّب أنت: ${location.href}`;
+    const msg = `جبت ${score}% في تحدي ${c.creatorName}! ورّينا شطارتك: ${location.href}`;
 
     const shareResult = async () => {
       if (navigator.share) {
         try {
           await navigator.share({ text: msg });
           sfx.copy();
-          showToast('تمت مشاركة نتيجتك', 'ok');
+          showToast('شاركنا نتيجتك!', 'ok');
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;
@@ -554,7 +554,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
       const ok = await copyText(msg);
       if (ok) sfx.copy();
       showToast(
-        ok ? 'تم نسخ نتيجتك للمشاركة' : 'تعذر نسخ النتيجة',
+        ok ? 'نسخنا نتيجتك للمشاركة' : 'ما قدرنا ننسخ النتيجة',
         ok ? 'ok' : 'err'
       );
     };
@@ -585,11 +585,11 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         }
         sfx.copy();
         showToast(
-          shared ? 'تمت مشاركة البطاقة' : 'بطاقة النتيجة جاهزة للحفظ',
+          shared ? 'شاركنا البطاقة!' : 'بطاقة النتيجة جاهزة للحفظ',
           'ok'
         );
       } catch {
-        showToast('تعذر إنشاء بطاقة النتيجة', 'err');
+        showToast('ما قدرنا نجهز بطاقة النتيجة', 'err');
       } finally {
         setMakingImg(false);
       }
@@ -615,7 +615,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
           </div>
 
           <div style={{ opacity: 0.92 }}>
-            كم تعرف <bdi>{c.creatorName}</bdi>؟
+            قد إيش تعرف <bdi>{c.creatorName}</bdi>؟
           </div>
 
           <button
@@ -625,35 +625,35 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
               setConfettiKey(k => k + 1);
               sfx.fanfare(score);
             }}
-            title="أعد الاحتفال"
-            aria-label="أعد الاحتفال"
+            title="عيد الاحتفال"
+            aria-label="عيد الاحتفال"
             style={{
-              background: `conic-gradient(#FFC857 ${displayScore}%, rgba(255,255,255,.3) 0)`,
+              background: `conic-gradient(#D49B2A ${displayScore}%, rgba(255,255,255,.22) 0)`,
             }}
           >
             <span className="num">{displayScore}%</span>
           </button>
-          <div className="ringHint">اضغط على النتيجة للاحتفال مجدداً</div>
+          <div className="ringHint">اضغط على النتيجة عشان تحتفل من جديد</div>
 
           <h2 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Popper size={28} />
             <span>{titleFor(score)}</span>
           </h2>
           <div>
-            أجبت إجابة صحيحة على <span className="num">{score / 10}</span> من{' '}
-            <span className="num">10</span> أسئلة
+            جبت <span className="num">{score / 10}</span> من{' '}
+            <span className="num">10</span> صح
           </div>
           {score === 100 && (
             <div className="streakBadge">
               <IconCrown size={15} />
-              <span>علامة كاملة! لا شيء يخفى عليك</span>
+              <span>علامة كاملة! ما يفوتك شي ما شاء الله</span>
             </div>
           )}
           {bestStreak >= 2 && (
             <div className="streakBadge">
               <IconFlame size={15} />
               <span>
-                أطول سلسلة صحيحة: <span className="num">{bestStreak}</span>
+                أطول سلسلة صح: <span className="num">{bestStreak}</span>
               </span>
             </div>
           )}
@@ -671,7 +671,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         <button type="button" className="btn" onClick={shareResult}>
           <span className="btnIcon">
             <IconShare size={18} />
-            <span>شارك نتيجتك مع أصدقائك</span>
+            <span>شارك نتيجتك مع أصحابك</span>
           </span>
         </button>
 
@@ -681,7 +681,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
           disabled={makingImg}
           onClick={saveCardImage}
         >
-          {makingImg ? 'جارٍ تجهيز البطاقة...' : 'حفظ البطاقة كصورة'}
+          {makingImg ? 'قاعدين نجهز البطاقة...' : 'احفظ البطاقة كصورة'}
         </button>
 
         {img && (
@@ -689,7 +689,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             <img
               src={img}
               alt="بطاقة النتيجة"
-              style={{ width: '100%', borderRadius: 18 }}
+              style={{ width: '100%', borderRadius: 16 }}
             />
             <a
               className="btn"
@@ -697,10 +697,10 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
               href={img}
               download="baynatna.png"
             >
-              تنزيل الصورة
+              نزّل الصورة
             </a>
             <p className="muted" style={{ marginBottom: 0 }}>
-              على الهاتف: اضغط على الصورة مطولاً لحفظها
+              على الجوال: اضغط على الصورة مطوّل عشان تحفظها
             </p>
           </div>
         )}
@@ -725,8 +725,8 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
                     ) : (
                       <>
                         إجابتك:{' '}
-                        <bdi>{r.choice < 0 ? 'انتهى الوقت' : q.options[r.choice]}</bdi>{' '}
-                        · الصحيحة: <bdi>{q.options[r.correctIndex]}</bdi>
+                        <bdi>{r.choice < 0 ? 'خلص الوقت' : q.options[r.choice]}</bdi>{' '}
+                        · الصح: <bdi>{q.options[r.correctIndex]}</bdi>
                       </>
                     )}
                   </div>
@@ -751,7 +751,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         )}
 
         <button type="button" className="btn alt" onClick={() => go('/create')}>
-          تحدَّ صديقاً آخر
+          تحدّى صاحب ثاني
         </button>
       </div>
     );
@@ -773,7 +773,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             </span>
           </div>
           <span>
-            السؤال <span className="num">{i + 1}</span> من{' '}
+            سؤال <span className="num">{i + 1}</span> من{' '}
             <span className="num">10</span>
           </span>
           {streak >= 2 && (
@@ -866,7 +866,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
             className="btn"
             onClick={advance}
           >
-            {i < 9 ? 'السؤال التالي' : 'اكتشف نتيجتك'}
+            {i < 9 ? 'السؤال اللي بعده' : 'شوف نتيجتك'}
           </button>
         </>
       )}

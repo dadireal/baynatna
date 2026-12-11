@@ -3,7 +3,7 @@ import { db, handler, HttpError, secretMatches, str } from '../../_lib/core.js';
 export default handler('POST', async (req) => {
   const id = str(req.query.id, 30), secret = str(req.body?.secret, 80);
   const [pub, priv] = await Promise.all([db.collection('challenges_public').doc(id).get(), db.collection('challenges_private').doc(id).get()]);
-  if (!pub.exists || !priv.exists || !secretMatches(secret, priv.data()!.ownerHash)) throw new HttpError(403, 'رابط الإدارة غير صالح');
+  if (!pub.exists || !priv.exists || !secretMatches(secret, priv.data()!.ownerHash)) throw new HttpError(403, 'رابط الإدارة مش مضبوط');
   const action = req.body?.action;
   if (action === 'delete') {
     const ps = await db.collection('participants').where('challengeId', '==', id).get();

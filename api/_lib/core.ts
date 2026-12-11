@@ -12,7 +12,7 @@ const pool = dbUrl
   : null;
 let init: Promise<unknown> | null = null;
 const getPool = () => {
-  if (!pool) throw new HttpError(503, 'قاعدة البيانات غير متصلة بعد على Vercel');
+  if (!pool) throw new HttpError(503, 'قاعدة البيانات لسه مش متوصلة على Vercel');
   return pool;
 };
 const ready = () => {
@@ -126,24 +126,24 @@ export function limited(req: VercelRequest, key: string, max = 40, ms = 60_000) 
 }
 export class HttpError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 export const str = (v: unknown, max: number, min = 1) => {
-  if (typeof v !== 'string') throw new HttpError(400, 'بيانات غير صالحة');
-  const s = v.trim(); if (s.length < min || s.length > max) throw new HttpError(400, 'بيانات غير صالحة'); return s; };
+  if (typeof v !== 'string') throw new HttpError(400, 'البيانات مش مضبوطة');
+  const s = v.trim(); if (s.length < min || s.length > max) throw new HttpError(400, 'البيانات مش مضبوطة'); return s; };
 export function handler(method: string, fn: (req: VercelRequest, res: VercelResponse) => Promise<unknown>) {
   return async (req: VercelRequest, res: VercelResponse) => {
     try {
-      if (req.method !== method) throw new HttpError(405, 'طريقة غير مسموحة');
-      if (limited(req, (req.url ?? '').split('?')[0].replace(/[\w-]{10,}/g, ':id'))) throw new HttpError(429, 'محاولات كثيرة، حاول لاحقاً');
+      if (req.method !== method) throw new HttpError(405, 'الطريقة هذي مش مسموحة');
+      if (limited(req, (req.url ?? '').split('?')[0].replace(/[\w-]{10,}/g, ':id'))) throw new HttpError(429, 'محاولات كثير، جرّب بعد شوي');
       res.status(200).json(await fn(req, res));
     } catch (e) {
       if (!(e instanceof HttpError)) console.error('api error:', (e as Error).message);
       const s = e instanceof HttpError ? e.status : 500;
-      res.status(s).json({ error: e instanceof HttpError ? e.message : 'حدث خطأ غير متوقع' });
+      res.status(s).json({ error: e instanceof HttpError ? e.message : 'صار خطأ مش متوقع' });
     }
   };
 }
 export async function loadPublic(id: string) {
   const d = await db.collection('challenges_public').doc(id).get();
-  if (!d.exists) throw new HttpError(404, 'التحدي غير موجود');
-  const c = d.data(); if (c.expiresAt < Date.now()) throw new HttpError(410, 'انتهت صلاحية هذا التحدي');
+  if (!d.exists) throw new HttpError(404, 'التحدي مش موجود');
+  const c = d.data(); if (c.expiresAt < Date.now()) throw new HttpError(410, 'التحدي خلصت صلاحيته');
   return c;
 }
