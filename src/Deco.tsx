@@ -640,8 +640,6 @@ export function Hero() {
   );
 }
 
-export const Doodles = () => null;
-
 function EditorialMedallion({
   size,
   bg,

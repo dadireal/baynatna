@@ -312,8 +312,7 @@ select {
    Layout & Navigation
    ========================================================================== */
 
-.ambient-bg,
-.doodles {
+.ambient-bg {
   position: fixed;
   inset: 0;
   width: 100%;
