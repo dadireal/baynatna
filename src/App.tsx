@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { IconHeart, IconMoon, IconSun, IconVolumeOff, IconVolumeOn } from './Deco';
+import { IconHeart, IconMoon, IconMusic, IconSun, IconVolumeOff, IconVolumeOn } from './Deco';
 import { RamadanDecor } from './components/RamadanDecor';
 import { showToast, ToastHost } from './components/Toast';
+import { isMusicOn, setMusicScene, subscribeMusic, toggleMusic } from './music';
 import { isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
 import Home from './pages/Home';
 import Create from './pages/Create';
@@ -27,6 +28,7 @@ function getInitialRamadan(): boolean {
 export default function App(): ReactElement {
   const [path, setPath] = useState<string>(getInitialPath);
   const [soundOn, setSoundOn] = useState<boolean>(isSoundOn);
+  const [musicOn, setMusicOn] = useState<boolean>(isMusicOn);
   const [ramadan, setRamadan] = useState<boolean>(getInitialRamadan);
 
   useEffect(() => {
@@ -65,12 +67,26 @@ export default function App(): ReactElement {
   useEffect(() => {
     const onPopState = () => setPath(location.pathname);
     addEventListener('popstate', onPopState);
-    const unsub = subscribeSound(() => setSoundOn(isSoundOn()));
+    const unsubSound = subscribeSound(() => setSoundOn(isSoundOn()));
+    const unsubMusic = subscribeMusic(() => setMusicOn(isMusicOn()));
     return () => {
       removeEventListener('popstate', onPopState);
-      unsub();
+      unsubSound();
+      unsubMusic();
     };
   }, []);
+
+  useEffect(() => {
+    if (path === '/') {
+      setMusicScene('home');
+    } else if (path === '/create') {
+      setMusicScene('create');
+    } else if (/^\/leaderboard\/[\w-]+/.test(path)) {
+      setMusicScene('lobby');
+    } else if (/^\/manage\/[\w-]+/.test(path)) {
+      setMusicScene('manage');
+    }
+  }, [path]);
 
   const go = (p: string) => {
     const idx = p.indexOf('#');
@@ -140,6 +156,19 @@ export default function App(): ReactElement {
         aria-label={ramadan ? 'إيقاف ثيم رمضان' : 'تفعيل ثيم رمضان'}
       >
         {ramadan ? <IconMoon size={20} /> : <IconSun size={20} />}
+      </button>
+      <button
+        type="button"
+        className={'musicFab' + (musicOn && soundOn ? '' : ' is-muted')}
+        onClick={() => {
+          const next = toggleMusic();
+          sfx.tap();
+          showToast(next ? 'شغّلنا الموسيقى الهادئة' : 'أوقفنا الموسيقى');
+        }}
+        aria-pressed={musicOn && soundOn}
+        aria-label={musicOn ? 'إيقاف الموسيقى الهادئة' : 'تشغيل الموسيقى الهادئة'}
+      >
+        <IconMusic size={19} />
       </button>
       {ramadan && (
         <RamadanDecor

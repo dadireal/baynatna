@@ -2774,6 +2774,40 @@ select {
   }
 }
 
+.musicFab {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: 114px;
+  z-index: 30;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.musicFab:active {
+  transform: scale(0.95);
+}
+
+.musicFab.is-muted {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .musicFab:hover {
+    border-color: #C4B7A8;
+    background: var(--surface-warm);
+  }
+}
+
 @keyframes ramadanLanternSway {
   0%,
   100% {
@@ -2877,8 +2911,33 @@ select {
 }
 
 @media (max-width: 520px) {
+  .soundFab,
+  .themeFab,
+  .musicFab,
+  .ramadanLanternBtn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .soundFab {
+    left: 12px;
+  }
+
+  .themeFab {
+    left: 56px;
+  }
+
+  .musicFab {
+    left: 100px;
+  }
+
+  .ramadanLanternBtn {
+    right: 12px;
+  }
+
   .topBrandBar {
-    padding-inline: 114px;
+    padding-top: max(62px, calc(env(safe-area-inset-top, 0px) + 52px));
+    padding-inline: 20px;
   }
 }
 
@@ -3084,17 +3143,24 @@ html[data-theme="ramadan"] .challengeRankRow--bronze {
 
 html[data-theme="ramadan"] .topBrandPill,
 html[data-theme="ramadan"] .soundFab,
-html[data-theme="ramadan"] .themeFab {
+html[data-theme="ramadan"] .themeFab,
+html[data-theme="ramadan"] .musicFab {
   background: #151C2C;
   color: #EBD29A;
   border-color: rgba(212, 175, 106, 0.28);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
+html[data-theme="ramadan"] .musicFab.is-muted {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
 @media (hover: hover) and (pointer: fine) {
   html[data-theme="ramadan"] .topBrandPill:hover,
   html[data-theme="ramadan"] .soundFab:hover,
-  html[data-theme="ramadan"] .themeFab:hover {
+  html[data-theme="ramadan"] .themeFab:hover,
+  html[data-theme="ramadan"] .musicFab:hover {
     background: #1C2538;
     border-color: rgba(217, 181, 107, 0.52);
   }
@@ -3399,6 +3465,8 @@ html[data-theme="ramadan"] .reviewItem.is-bad {
   .soundFab,
   .themeFab,
   .themeFab:active,
+  .musicFab,
+  .musicFab:active,
   .ramadanLanternBtn,
   .ramadanLanternBtn:active,
   .topBrandPill,

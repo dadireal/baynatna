@@ -4,6 +4,11 @@ type AudioCtxCtor = typeof AudioContext;
 
 let ctx: AudioContext | null = null;
 const listeners = new Set<() => void>();
+let musicDucker: ((durationMs?: number) => void) | null = null;
+
+export function registerMusicDucker(fn: (durationMs?: number) => void): void {
+  musicDucker = fn;
+}
 
 function readInitial(): boolean {
   try {
@@ -62,6 +67,10 @@ function getCtx(): AudioContext | null {
   } catch {
     return null;
   }
+}
+
+export function getSharedAudioContext(): AudioContext | null {
+  return getCtx();
 }
 
 function scheduleTone(
@@ -209,6 +218,7 @@ export const sfx = {
   /** Ascending major third chime that rises slightly along a correct streak. */
   correct(streak = 1): void {
     vibrate([12, 24, 16]);
+    musicDucker?.(550);
     const c = getCtx();
     if (!c) return;
     try {
@@ -225,6 +235,7 @@ export const sfx = {
   /** Warm lowpass-filtered descending cue for wrong answers (cozy, never harsh). */
   wrong(): void {
     vibrate(35);
+    musicDucker?.(550);
     const c = getCtx();
     if (!c) return;
     try {
@@ -251,6 +262,7 @@ export const sfx = {
 
   /** Soft descending tone when timer runs out. */
   timeout(): void {
+    musicDucker?.(550);
     const c = getCtx();
     if (!c) return;
     try {
@@ -292,6 +304,7 @@ export const sfx = {
   /** Score-tiered celebration fanfare on results screen. */
   fanfare(score: number): void {
     vibrate([15, 30, 15, 30, 25]);
+    musicDucker?.(700);
     const c = getCtx();
     if (!c) return;
     try {
@@ -317,6 +330,7 @@ export const sfx = {
   /** Punchy Iftar cannon boom with warm golden chime. */
   cannon(): void {
     vibrate([45, 30, 85]);
+    musicDucker?.(750);
     const c = getCtx();
     if (!c) return;
     try {

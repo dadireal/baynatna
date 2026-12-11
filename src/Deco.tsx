@@ -11,6 +11,7 @@ import {
   Heart,
   MessageCircle,
   Moon,
+  Music,
   PartyPopper,
   PenLine,
   Play,
@@ -58,6 +59,7 @@ function makeIcon(IconComponent: LucideIcon) {
 }
 
 export const IconHeart = makeIcon(Heart);
+export const IconMusic = makeIcon(Music);
 export const IconShuffle = makeIcon(Shuffle);
 export const IconStar = makeIcon(Star);
 export const IconPen = makeIcon(PenLine);

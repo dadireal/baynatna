@@ -20,6 +20,7 @@ import { makeCard } from '../cardImage';
 import { api, AVATARS, titleFor } from '../api';
 import { showToast } from '../components/Toast';
 import { SummitLadder, type LadderRow } from '../components/SummitLadder';
+import { setMusicScene } from '../music';
 import { sfx } from '../sound';
 import { getAnswerComment, getFinalVerdict } from '../shared/comments';
 import type { Question, Settings } from '../shared/types';
@@ -120,6 +121,10 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
   const [ladderLoading, setLadderLoading] = useState(false);
   const [ladderErr, setLadderErr] = useState<string | null>(null);
   const pokeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setMusicScene(done ? 'result' : pid ? 'play' : 'lobby');
+  }, [pid, done]);
 
   useEffect(() => {
     return () => {
