@@ -3551,3 +3551,50 @@ html[data-theme="ramadan"] .toast-info {
   color: #F4EFE6;
   border: 1px solid rgba(212, 175, 106, 0.30);
 }
+
+/* Ramadan: stickyBar, status chips, switches, callouts & hover states */
+html[data-theme="ramadan"] .stickyBar {
+  background: rgba(21, 28, 44, 0.96);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="ramadan"] .statusChip.warn {
+  color: #EBD29A;
+  border-color: rgba(212, 175, 106, 0.35);
+}
+
+html[data-theme="ramadan"] .statusChip.ok {
+  border-color: rgba(134, 226, 183, 0.34);
+}
+
+html[data-theme="ramadan"] .callout-warn {
+  border-color: rgba(212, 175, 106, 0.35);
+}
+
+html[data-theme="ramadan"] .confirm-box,
+html[data-theme="ramadan"] .confirmBox {
+  border-color: rgba(245, 163, 163, 0.35);
+}
+
+html[data-theme="ramadan"] .switch:checked,
+html[data-theme="ramadan"] .switchTrack.on {
+  background: #D9B56B;
+}
+
+html[data-theme="ramadan"] .switch:checked::before,
+html[data-theme="ramadan"] .switchTrack.on::before {
+  background: #121722;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="ramadan"] .seg-btn:hover:not(.on),
+  html[data-theme="ramadan"] .segBtn:hover:not(.on) {
+    background: rgba(212, 175, 106, 0.12);
+  }
+
+  html[data-theme="ramadan"] .btn.danger:hover:not(:disabled) {
+    background: rgba(214, 92, 92, 0.24);
+    border-color: rgba(245, 163, 163, 0.45);
+  }
+}
