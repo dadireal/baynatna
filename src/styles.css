@@ -2009,6 +2009,422 @@ select {
 }
 
 /* ==========================================================================
+   Summit Ladder (سُلّم القمّة + التاج)
+   ========================================================================== */
+
+@keyframes summitCrownFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes summitCrownPop {
+  0% {
+    transform: scale(0.92);
+  }
+  45% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  75% {
+    transform: scale(0.98) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes summitGoldGlow {
+  0%,
+  100% {
+    box-shadow: 0 6px 18px rgba(255, 200, 87, 0.22), var(--shadow-sm);
+  }
+  50% {
+    box-shadow: 0 8px 24px rgba(255, 200, 87, 0.42), var(--shadow-sm);
+  }
+}
+
+@keyframes summitChallengerPulse {
+  0%,
+  100% {
+    border-color: var(--coral);
+    box-shadow: 0 4px 14px rgba(217, 78, 52, 0.10);
+  }
+  50% {
+    border-color: var(--deep);
+    box-shadow: 0 6px 18px rgba(217, 78, 52, 0.22);
+  }
+}
+
+.summitCard {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+  color: var(--navy);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 20px 18px 22px;
+  box-shadow: var(--shadow-hero);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.summitHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.summitTitle {
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--navy);
+  text-wrap: balance;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.summitSub {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.summitCrownBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 20px;
+  border: 1.5px solid #F3D185;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF1C9 100%);
+  color: #B47400;
+  box-shadow: 0 8px 20px rgba(255, 200, 87, 0.28), 0 2px 6px rgba(30, 37, 56, 0.05);
+  cursor: pointer;
+  animation: summitCrownFloat 3.4s var(--ease-in-out) infinite;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms ease;
+}
+
+.summitCrownBtn:active {
+  transform: scale(0.94);
+}
+
+.summitCrownBtn.is-popped {
+  animation: summitCrownPop 420ms var(--ease-out);
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 5px rgba(255, 200, 87, 0.24), 0 10px 24px rgba(255, 200, 87, 0.36);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summitCrownBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(255, 200, 87, 0.36), 0 2px 6px rgba(30, 37, 56, 0.06);
+  }
+}
+
+.summitCrownHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  border: 1px solid #F2D795;
+  color: #825200;
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  animation: popIn 220ms var(--ease-out);
+}
+
+.summitLadder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: 22px;
+}
+
+.summitRail {
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: 8px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--yellow) 0%, var(--coral) 55%, var(--line-strong) 100%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.summitRung {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.summitRung::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -19px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2.5px solid var(--line-strong);
+}
+
+.summitRung--gold {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF7DC 100%);
+  border-color: #F2C45A;
+  animation: summitGoldGlow 3s var(--ease-in-out) infinite;
+}
+
+.summitRung--gold::before {
+  background: var(--yellow);
+  border-color: #C78800;
+}
+
+.summitRung--silver {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F7FA 100%);
+  border-color: #CBD5E1;
+}
+
+.summitRung--silver::before {
+  background: #CBD5E1;
+  border-color: #64748B;
+}
+
+.summitRung--bronze {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FDF1E6 100%);
+  border-color: #E2B38A;
+}
+
+.summitRung--bronze::before {
+  background: #E2B38A;
+  border-color: #9C5A25;
+}
+
+.summitRung--you {
+  background: var(--surface-warm);
+  border: 2px dashed var(--coral);
+  animation: summitChallengerPulse 2.6s var(--ease-in-out) infinite;
+}
+
+.summitRung--you::before {
+  background: var(--coral);
+  border-color: var(--deep);
+}
+
+.summitRank {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--surface-warm);
+  color: var(--navy);
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.summitRung--gold .summitRank {
+  background: #FFEAA8;
+  color: #7A4D00;
+}
+
+.summitRung--silver .summitRank {
+  background: #E8EDF4;
+  color: #334155;
+}
+
+.summitRung--bronze .summitRank {
+  background: #F7DEC8;
+  color: #7C3F12;
+}
+
+.summitRung--you .summitRank {
+  background: var(--coral);
+  color: #FFFFFF;
+}
+
+.summitPlayer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.summitName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.summitScore {
+  flex-shrink: 0;
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--coral-ink);
+  white-space: nowrap;
+}
+
+.summitBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--line);
+  color: #B47400;
+}
+
+.summitEmpty {
+  text-align: center;
+  padding: 22px 16px;
+  border-radius: 18px;
+  background: var(--surface-warm);
+  border: 1.5px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.summitSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+}
+
+.summitSkeleton:empty {
+  background: linear-gradient(90deg, var(--surface-warm) 25%, #FFE7D8 50%, var(--surface-warm) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s var(--ease-in-out) infinite;
+}
+
+.summitCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 4px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #E85942 0%, var(--deep) 100%);
+  color: #FFFFFF;
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #B0361F, 0 10px 20px rgba(176, 54, 31, 0.22);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    opacity 140ms ease;
+}
+
+.summitCta:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 #B0361F, 0 4px 10px rgba(176, 54, 31, 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summitCta:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #B0361F, 0 12px 24px rgba(176, 54, 31, 0.26);
+  }
+}
+
+@media (max-width: 480px) {
+  .summitCard {
+    padding: 16px 14px 18px;
+    border-radius: 20px;
+  }
+
+  .summitLadder {
+    padding-inline-start: 18px;
+  }
+
+  .summitRail {
+    inset-inline-start: 6px;
+  }
+
+  .summitRung {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+
+  .summitRung::before {
+    inset-inline-start: -16px;
+  }
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 
@@ -2077,5 +2493,23 @@ select {
 
   .pip.now {
     transform: none;
+  }
+
+  .summitCrownBtn,
+  .summitCrownBtn.is-popped,
+  .summitCrownHint,
+  .summitRung--gold,
+  .summitRung--you,
+  .summitSkeleton:empty {
+    animation: none !important;
+  }
+
+  .summitCrownBtn,
+  .summitCrownBtn:active,
+  .summitRung,
+  .summitCta,
+  .summitCta:active:not(:disabled) {
+    transform: none;
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
   }
 }

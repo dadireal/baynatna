@@ -19,6 +19,7 @@ import {
 import { makeCard } from '../cardImage';
 import { api, AVATARS, titleFor } from '../api';
 import { showToast } from '../components/Toast';
+import { SummitLadder, type LadderRow } from '../components/SummitLadder';
 import { sfx } from '../sound';
 import { getAnswerComment, getFinalVerdict } from '../shared/comments';
 import type { Question, Settings } from '../shared/types';
@@ -114,6 +115,10 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
   const [confettiKey, setConfettiKey] = useState(0);
   const [pokedCreator, setPokedCreator] = useState(false);
   const [outcomes, setOutcomes] = useState<('ok' | 'bad' | null)[]>(() => Array(10).fill(null));
+  const [lobbyDismissed, setLobbyDismissed] = useState(false);
+  const [ladderRows, setLadderRows] = useState<LadderRow[]>([]);
+  const [ladderLoading, setLadderLoading] = useState(false);
+  const [ladderErr, setLadderErr] = useState<string | null>(null);
   const pokeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -149,12 +154,33 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
     setConfettiKey(0);
     setPokedCreator(false);
     setOutcomes(Array(10).fill(null));
+    setLobbyDismissed(false);
+    setLadderRows([]);
+    setLadderLoading(false);
+    setLadderErr(null);
 
     api<Pub>('/challenges/' + id)
       .then(data => {
         if (!active) return;
         setC(data);
         if (data.settings.timer) setLeft(data.settings.timer);
+        if (data.settings.leaderboard) {
+          setLadderLoading(true);
+          api<{ creatorName: string; rows: LadderRow[] }>(
+            `/challenges/${id}/leaderboard`
+          )
+            .then(lb => {
+              if (!active) return;
+              setLadderRows(lb.rows);
+            })
+            .catch(e => {
+              if (!active) return;
+              setLadderErr((e as Error).message);
+            })
+            .finally(() => {
+              if (active) setLadderLoading(false);
+            });
+        }
       })
       .catch(e => {
         if (active) setErr((e as Error).message);
@@ -366,6 +392,32 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
   }
 
   if (!pid) {
+    if (c.settings.leaderboard && !lobbyDismissed) {
+      return (
+        <div className="wrap">
+          <div className="navRow">
+            <button
+              type="button"
+              className="iconBtn"
+              onClick={() => go('/')}
+              aria-label="رجوع"
+            >
+              <IconBack size={20} />
+            </button>
+          </div>
+
+          <SummitLadder
+            creatorName={c.creatorName}
+            rows={ladderRows}
+            loading={ladderLoading}
+            error={ladderErr}
+            showStartCta={true}
+            onStartChallenge={() => setLobbyDismissed(true)}
+          />
+        </div>
+      );
+    }
+
     const startPlay = async () => {
       const trimmed = nick.trim();
       if (!trimmed || joining) return;
