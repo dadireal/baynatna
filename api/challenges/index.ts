@@ -1,5 +1,56 @@
 import { db, handler, hashSecret, HttpError, newId, str } from '../_lib/core.js';
-export default handler('POST', async (req) => {
+
+export default handler(['GET', 'POST'], async (req) => {
+  if (req.method === 'GET') {
+    const now = Date.now();
+    const [chSnap, pSnap] = await Promise.all([
+      db.collection('challenges_public').limit(200).get(),
+      db.collection('participants').limit(1000).get(),
+    ]);
+
+    const byChallenge = new Map<string, Array<{ nickname: string; avatar: string; score: number; at: number }>>();
+    for (const d of pSnap.docs) {
+      const p = d.data();
+      if (!p || !p.finished || typeof p.score !== 'number' || typeof p.challengeId !== 'string') continue;
+      const list = byChallenge.get(p.challengeId) ?? [];
+      list.push({
+        nickname: String(p.nickname ?? ''),
+        avatar: String(p.avatar ?? 'p1'),
+        score: p.score,
+        at: typeof p.finishedAt === 'number' ? p.finishedAt : 0,
+      });
+      byChallenge.set(p.challengeId, list);
+    }
+
+    for (const list of byChallenge.values()) {
+      list.sort((a, b) => b.score - a.score || a.at - b.at);
+    }
+
+    const challenges = chSnap.docs
+      .filter((d) => {
+        const c = d.data();
+        return c && typeof c.expiresAt === 'number' && c.expiresAt > now;
+      })
+      .sort((a, b) => (b.data().createdAt ?? 0) - (a.data().createdAt ?? 0))
+      .slice(0, 30)
+      .map((d) => {
+        const c = d.data();
+        const leaderboardEnabled = c.settings?.leaderboard !== false;
+        const rows = byChallenge.get(d.id) ?? [];
+        return {
+          id: d.id,
+          creatorName: String(c.creatorName ?? ''),
+          avatar: String(c.avatar ?? 'p1'),
+          createdAt: typeof c.createdAt === 'number' ? c.createdAt : 0,
+          leaderboardEnabled,
+          totalPlayers: rows.length,
+          rows: leaderboardEnabled ? rows : [],
+        };
+      });
+
+    return { challenges };
+  }
+
   const b = req.body ?? {};
   const qs = b.questions, ans = b.answers;
   if (!Array.isArray(qs) || qs.length !== 10 || !Array.isArray(ans) || ans.length !== 10) throw new HttpError(400, 'التحدي لازم يكون فيه 10 أسئلة');

@@ -59,6 +59,23 @@ const challenges: Record<string, ChallengeRecord> = {
       'seed-youssef': makeSeededPart('يوسف', 'p7', 50, 14400_000),
     },
   },
+  'sara-demo': {
+    pub: {
+      creatorName: 'سارة',
+      avatar: 'p3',
+      questions: pickQuestions(['m1', 'm3', 'x28', 'x30']),
+      settings: demoSettings,
+      createdAt: demoCreated + 3600_000,
+      expiresAt: demoCreated + demoSettings.expiresInDays * 864e5,
+    },
+    key: [1, 2, 0, 1, 2, 0, 1, 2, 0, 1],
+    secret: 'sara-demo',
+    parts: {
+      'seed-nour': makeSeededPart('نور', 'p5', 100, 1800_000),
+      'seed-omar': makeSeededPart('عمر', 'p4', 80, 5400_000),
+      'seed-rami': makeSeededPart('رامي', 'a2', 40, 9000_000),
+    },
+  },
 };
 
 const json = (o: unknown, status = 200) =>
@@ -88,6 +105,31 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   await new Promise(r => setTimeout(r, 150));
   const b = init?.body ? JSON.parse(init.body as string) : {};
   const u = String(url);
+
+  if (u === '/api/challenges' && (!init?.method || init.method === 'GET')) {
+    const t = Date.now();
+    const list = Object.entries(challenges)
+      .filter(([, c]) => c.pub.expiresAt > t)
+      .sort((a, b) => b[1].pub.createdAt - a[1].pub.createdAt)
+      .slice(0, 30)
+      .map(([id, c]) => {
+        const rows = Object.values(c.parts)
+          .filter((p): p is ParticipantRecord & { finished: true; score: number; finishedAt: number } => p.finished && typeof p.score === 'number')
+          .sort((a, b) => b.score - a.score || (a.finishedAt ?? 0) - (b.finishedAt ?? 0))
+          .map(x => ({ nickname: x.nickname, avatar: x.avatar, score: x.score, at: x.finishedAt ?? 0 }));
+        const leaderboardEnabled = c.pub.settings.leaderboard !== false;
+        return {
+          id,
+          creatorName: c.pub.creatorName,
+          avatar: c.pub.avatar,
+          createdAt: c.pub.createdAt,
+          leaderboardEnabled,
+          totalPlayers: rows.length,
+          rows: leaderboardEnabled ? rows : [],
+        };
+      });
+    return json({ challenges: list });
+  }
 
   if (u === '/api/challenges') {
     const t = Date.now();

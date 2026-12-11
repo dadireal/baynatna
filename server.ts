@@ -4,7 +4,7 @@ import board from './api/challenges/[id]/leaderboard'; import manage from './api
 const DIST = join(fileURLToPath(new URL('.', import.meta.url)), 'dist');
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
 const routes: [string, RegExp, (req: any, res: any) => Promise<unknown>][] = [
-  ['POST', /^\/api\/challenges$/, create], ['GET', /^\/api\/challenges\/([\w-]+)$/, getOne], ['POST', /^\/api\/challenges\/([\w-]+)\/answer$/, answer],
+  ['GET', /^\/api\/challenges$/, create], ['POST', /^\/api\/challenges$/, create], ['GET', /^\/api\/challenges\/([\w-]+)$/, getOne], ['POST', /^\/api\/challenges\/([\w-]+)\/answer$/, answer],
   ['GET', /^\/api\/challenges\/([\w-]+)\/leaderboard$/, board], ['POST', /^\/api\/challenges\/([\w-]+)\/manage$/, manage], ['POST', /^\/api\/participants$/, join_]];
 http.createServer(async (req, res: any) => {
   const url = new URL(req.url ?? '/', 'http://x'); const path = url.pathname;

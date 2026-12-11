@@ -2522,6 +2522,226 @@ select {
 }
 
 /* ==========================================================================
+   Home Challenges Feed & Mini Leaderboards
+   ========================================================================== */
+
+.challengesFeed {
+  display: grid;
+  gap: 12px;
+}
+
+.challengesFeedHead {
+  display: grid;
+  gap: 4px;
+}
+
+.challengesFeedTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.challengesFeedList {
+  display: grid;
+  gap: 12px;
+}
+
+.challengeCard {
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.challengeCard.is-open {
+  border-color: #E2CBB6;
+  box-shadow: var(--shadow-md);
+}
+
+.challengeCardHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.challengeCreator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.challengeCreatorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.challengeCreatorName {
+  font: 800 16px/1.3 'Cairo', sans-serif;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challengeMeta {
+  font: 600 13px/1.4 'Almarai', sans-serif;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challengeToggle {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  color: var(--navy);
+  font: 700 12.5px/1.2 'Cairo', sans-serif;
+  white-space: nowrap;
+}
+
+.challengeCard.is-open .challengeToggle {
+  background: var(--coral-soft);
+  border-color: #F3CFC6;
+  color: var(--coral-ink);
+}
+
+.challengeCardBody {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.challengeRankList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.challengeRankRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.challengeRankRow--gold {
+  background: #FFF9E6;
+  border-color: #F2D27A;
+}
+
+.challengeRankRow--silver {
+  background: #F6F8FB;
+  border-color: #D5DDE8;
+}
+
+.challengeRankRow--bronze {
+  background: #FDF5EE;
+  border-color: #EBC8AD;
+}
+
+.challengeRankNum {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 13px 'Cairo', sans-serif;
+  color: var(--navy);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.challengeRankRow--gold .challengeRankNum {
+  background: #F7C948;
+  border-color: #E0A800;
+  color: #5C3A00;
+}
+
+.challengeRankPlayer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.challengeRankName {
+  font: 700 14.5px/1.25 'Cairo', sans-serif;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challengeRankTag {
+  font: 700 11.5px/1.3 'Almarai', sans-serif;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challengeRankRow--gold .challengeRankTag {
+  color: #7A4D00;
+}
+
+.challengeRankScore {
+  flex: none;
+  font: 800 13.5px 'Cairo', sans-serif;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.challengeCardActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.challengeCardActions > :only-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 420px) {
+  .challengeCardHead {
+    padding: 12px 12px;
+  }
+
+  .challengeCardBody {
+    padding: 10px 12px 12px;
+  }
+
+  .challengeCardActions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 

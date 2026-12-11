@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sfx } from '../sound';
+import { ChallengesFeed } from '../components/ChallengesFeed';
 import {
   Avatar,
   IconHeart,
@@ -223,6 +224,8 @@ export default function Home({ go }: { go: (p: string) => void }) {
           </button>
         </div>
       </div>
+
+      <ChallengesFeed go={go} />
 
       <h2>كيف تلعب؟</h2>
       <div className="steps">

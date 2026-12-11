@@ -72,7 +72,12 @@ class Query {
   }
 }
 export const db = {
-  collection: (c: string) => ({ doc: (id: string) => new Ref(c, id), where: (f: string, o: '==', v: unknown) => new Query(c).where(f, o, v) }),
+  collection: (c: string) => ({
+    doc: (id: string) => new Ref(c, id),
+    where: (f: string, o: '==', v: unknown) => new Query(c).where(f, o, v),
+    limit: (n: number) => new Query(c).limit(n),
+    get: () => new Query(c).get(),
+  }),
   batch() {
     const ops: ((q: Q) => Promise<void>)[] = [];
     return {
@@ -128,10 +133,10 @@ export class HttpError extends Error { constructor(public status: number, msg: s
 export const str = (v: unknown, max: number, min = 1) => {
   if (typeof v !== 'string') throw new HttpError(400, 'البيانات مش مضبوطة');
   const s = v.trim(); if (s.length < min || s.length > max) throw new HttpError(400, 'البيانات مش مضبوطة'); return s; };
-export function handler(method: string, fn: (req: VercelRequest, res: VercelResponse) => Promise<unknown>) {
+export function handler(method: string | string[], fn: (req: VercelRequest, res: VercelResponse) => Promise<unknown>) {
   return async (req: VercelRequest, res: VercelResponse) => {
     try {
-      if (req.method !== method) throw new HttpError(405, 'الطريقة هذي مش مسموحة');
+      if (Array.isArray(method) ? !method.includes(req.method ?? '') : req.method !== method) throw new HttpError(405, 'الطريقة هذي مش مسموحة');
       if (limited(req, (req.url ?? '').split('?')[0].replace(/[\w-]{10,}/g, ':id'))) throw new HttpError(429, 'محاولات كثير، جرّب بعد شوي');
       res.status(200).json(await fn(req, res));
     } catch (e) {
