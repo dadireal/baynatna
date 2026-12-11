@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { IconHeart, IconVolumeOff, IconVolumeOn } from './Deco';
+import { IconHeart, IconMoon, IconSun, IconVolumeOff, IconVolumeOn } from './Deco';
 import { RamadanDecor } from './components/RamadanDecor';
 import { showToast, ToastHost } from './components/Toast';
 import { isSoundOn, sfx, subscribeSound, toggleSound } from './sound';
@@ -139,27 +139,7 @@ export default function App(): ReactElement {
         aria-pressed={ramadan}
         aria-label={ramadan ? 'إيقاف ثيم رمضان' : 'تفعيل ثيم رمضان'}
       >
-        {ramadan ? (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
-              fill="#F5C85C"
-              stroke="#FFE49A"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5" fill="#FFC857" stroke="#D94E34" strokeWidth="1.8" />
-            <path
-              d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
-              stroke="#D94E34"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
+        {ramadan ? <IconMoon size={20} /> : <IconSun size={20} />}
       </button>
       {ramadan && (
         <RamadanDecor

@@ -10,6 +10,7 @@ import {
   Gift as LucideGift,
   Heart,
   MessageCircle,
+  Moon,
   PartyPopper,
   PenLine,
   Play,
@@ -18,6 +19,7 @@ import {
   Share2,
   Shuffle,
   Star,
+  Sun,
   Trash2,
   Trophy as LucideTrophy,
   Volume2,
@@ -76,6 +78,32 @@ export const IconVolumeOn = makeIcon(Volume2);
 export const IconVolumeOff = makeIcon(VolumeX);
 export const IconFlame = makeIcon(Flame);
 export const IconAward = makeIcon(Award);
+export const IconMoon = makeIcon(Moon);
+export const IconSun = makeIcon(Sun);
+
+export function IconLantern({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={size <= 16 ? 2 : 1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={ICON_STYLE}
+      aria-hidden="true"
+    >
+      <path d="M12 2.5v2" />
+      <path d="M9 5.5h6l-1 2h-4l-1-2z" />
+      <path d="M7.5 8.5h9l1.2 6.5-2.7 4.5H9L6.3 15l1.2-6.5z" />
+      <path d="M12 12.2v3.6" />
+      <path d="M9.5 21.5h5" />
+    </svg>
+  );
+}
 
 const SPARK_DIRS: [string, string, string][] = [
   ['0px', '-38px', '#FFC857'],
