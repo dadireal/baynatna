@@ -573,7 +573,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
         setImg(u);
         let shared = false;
         try {
-          const f = new File([await (await fetch(u)).blob()], 'betti-w-betta.png', {
+          const f = new File([await (await fetch(u)).blob()], 'batati-batata.png', {
             type: 'image/png',
           });
           if (navigator.canShare?.({ files: [f] })) {
@@ -604,7 +604,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
               <span>بتتي و بتتا</span>
               <IconHeart size={20} />
             </span>
-            <small>BETTI &amp; BETTA</small>
+            <small>BATATI BATATA</small>
           </div>
 
           <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
@@ -695,7 +695,7 @@ export default function Play({ id, go }: { id: string; go: (p: string) => void }
               className="btn"
               style={{ marginTop: 10 }}
               href={img}
-              download="betti-w-betta.png"
+              download="batati-batata.png"
             >
               نزّل الصورة
             </a>

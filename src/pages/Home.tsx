@@ -114,7 +114,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           <span>بتتي و بتتا</span>
           <IconHeart size={28} />
         </span>
-        <small>BETTI &amp; BETTA</small>
+        <small>BATATI BATATA</small>
       </div>
 
       <div className="heroCard">
