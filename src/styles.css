@@ -3436,3 +3436,50 @@ html[data-theme="ramadan"] .reviewItem.is-bad {
     animation: none !important;
   }
 }
+
+/* Ramadan: components that used --navy as a dark fill (white text) */
+html[data-theme="ramadan"] .share {
+  background: #151C2C;
+  border-color: rgba(212, 175, 106, 0.24);
+  color: #F4EFE6;
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="ramadan"] .share h2,
+html[data-theme="ramadan"] .share h3,
+html[data-theme="ramadan"] .share .logo {
+  color: #F4EFE6;
+}
+
+html[data-theme="ramadan"] .share .brand-sub,
+html[data-theme="ramadan"] .share .logo small {
+  color: #9AA6BC;
+}
+
+html[data-theme="ramadan"] .share .verdictNote {
+  background: rgba(212, 175, 106, 0.08);
+  border-color: rgba(212, 175, 106, 0.22);
+  color: #F4EFE6;
+}
+
+html[data-theme="ramadan"] .share .ring {
+  box-shadow: 0 0 0 6px rgba(212, 175, 106, 0.10);
+}
+
+html[data-theme="ramadan"] .share .ring span {
+  background: #151C2C;
+  color: #F4EFE6;
+}
+
+html[data-theme="ramadan"] .stepPill.active {
+  background: #D9B56B;
+  border-color: #D9B56B;
+  color: #121722;
+}
+
+html[data-theme="ramadan"] .toast,
+html[data-theme="ramadan"] .toast-info {
+  background: #1C2538;
+  color: #F4EFE6;
+  border: 1px solid rgba(212, 175, 106, 0.30);
+}
