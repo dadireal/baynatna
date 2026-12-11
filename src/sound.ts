@@ -313,4 +313,71 @@ export const sfx = {
       // Ignore audio errors
     }
   },
+
+  /** Punchy Iftar cannon boom with warm golden chime. */
+  cannon(): void {
+    vibrate([45, 30, 85]);
+    const c = getCtx();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+
+      const subOsc = c.createOscillator();
+      const subGain = c.createGain();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(115, now);
+      subOsc.frequency.exponentialRampToValueAtTime(30, now + 0.55);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      subOsc.connect(subGain);
+      subGain.connect(c.destination);
+      subOsc.onended = () => {
+        subOsc.disconnect();
+        subGain.disconnect();
+      };
+      subOsc.start(now);
+      subOsc.stop(now + 0.57);
+
+      const dur = 0.45;
+      const frameCount = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buffer = c.createBuffer(1, frameCount, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < frameCount; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buffer;
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(650, now);
+      lp.frequency.exponentialRampToValueAtTime(90, now + dur);
+      const nGain = c.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.exponentialRampToValueAtTime(0.28, now + 0.012);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      noise.connect(lp);
+      lp.connect(nGain);
+      nGain.connect(c.destination);
+      noise.onended = () => {
+        noise.disconnect();
+        lp.disconnect();
+        nGain.disconnect();
+      };
+      noise.start(now);
+
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        scheduleTone(
+          c,
+          now + 0.32 + i * 0.075,
+          f,
+          0.28,
+          i === 2 ? 'sine' : 'triangle',
+          0.14
+        );
+      });
+    } catch {
+      // Ignore audio errors
+    }
+  },
 };

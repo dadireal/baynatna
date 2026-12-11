@@ -2742,6 +2742,336 @@ select {
 }
 
 /* ==========================================================================
+   Ramadan Theme, Garland & Theme Toggle
+   ========================================================================== */
+
+.themeFab {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: 64px;
+  z-index: 30;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.themeFab:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .themeFab:hover {
+    border-color: #C4B7A8;
+    background: var(--surface-warm);
+  }
+}
+
+@keyframes ramadanLanternSway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes ramadanStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes ramadanCannonPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 200, 92, 0.65);
+  }
+  50% {
+    transform: scale(1.14) rotate(-6deg);
+    box-shadow: 0 0 0 12px rgba(245, 200, 92, 0);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 rgba(245, 200, 92, 0);
+  }
+}
+
+.ramadanGarland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+  height: 104px;
+}
+
+.ramadanGarlandSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ramadanLanternSway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ramadanLanternSway 4.2s var(--ease-in-out) infinite;
+}
+
+.ramadanStarTwinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ramadanStarTwinkle 2.8s var(--ease-in-out) infinite;
+}
+
+.ramadanLanternBtn {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: 14px;
+  z-index: 30;
+  pointer-events: auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 200, 92, 0.45);
+  background: rgba(19, 30, 56, 0.92);
+  color: #F5C85C;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 12px rgba(245, 200, 92, 0.22);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ramadanLanternBtn:active {
+  transform: scale(0.94);
+}
+
+.ramadanLanternBtn.is-fired {
+  animation: ramadanCannonPulse 650ms var(--ease-out);
+  border-color: #FFE49A;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ramadanLanternBtn:hover {
+    border-color: #F5C85C;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 16px rgba(245, 200, 92, 0.38);
+  }
+}
+
+@media (max-width: 520px) {
+  .topBrandBar {
+    padding-inline: 114px;
+  }
+}
+
+html[data-theme="ramadan"] {
+  color-scheme: dark;
+  --bg: #0B1224;
+  --surface: #131E38;
+  --surface-warm: #1A2847;
+  --navy: #F8F3E6;
+  --ink: #F8F3E6;
+  --muted: #B6C2DC;
+  --line: rgba(245, 200, 92, 0.22);
+  --line-strong: rgba(245, 200, 92, 0.40);
+  --coral: #F5C85C;
+  --coral-hover: #FAD475;
+  --coral-soft: rgba(245, 200, 92, 0.14);
+  --coral-ink: #FFE49A;
+  --deep: #D9A438;
+  --yellow: #F5C85C;
+  --green-soft: rgba(46, 160, 108, 0.18);
+  --green-deep: #8EF0BF;
+  --bad-soft: rgba(224, 90, 90, 0.18);
+  --bad-deep: #FFAEAE;
+  --warn-soft: rgba(245, 200, 92, 0.16);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(245, 200, 92, 0.12);
+  --shadow-hero: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 200, 92, 0.10);
+}
+
+html[data-theme="ramadan"] body {
+  background:
+    radial-gradient(circle at 85% 6%, rgba(245, 200, 92, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 15% 18%, rgba(92, 132, 245, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(245, 200, 92, 0.10) 0%, transparent 45%),
+    var(--bg);
+}
+
+html[data-theme="ramadan"] .topBrandBar {
+  padding-top: max(76px, calc(env(safe-area-inset-top, 0px) + 64px));
+  padding-inline: 20px;
+}
+
+html[data-theme="ramadan"] .wrap {
+  padding-top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px));
+}
+
+html[data-theme="ramadan"] .topBrandBar + .wrap {
+  padding-top: 14px;
+}
+
+html[data-theme="ramadan"] .btn,
+html[data-theme="ramadan"] .summitCta {
+  background: linear-gradient(180deg, #F8D577 0%, #E4AD3B 100%);
+  color: #111827;
+  box-shadow: 0 4px 0 #9E7117, 0 10px 22px rgba(245, 200, 92, 0.24);
+}
+
+html[data-theme="ramadan"] .btn:active:not(:disabled),
+html[data-theme="ramadan"] .summitCta:active:not(:disabled) {
+  box-shadow: 0 1px 0 #9E7117, 0 4px 10px rgba(245, 200, 92, 0.16);
+}
+
+html[data-theme="ramadan"] .btn.alt {
+  background: var(--surface-warm);
+  color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme="ramadan"] .btn.ghost {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+html[data-theme="ramadan"] input,
+html[data-theme="ramadan"] textarea,
+html[data-theme="ramadan"] select {
+  background: var(--surface-warm);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="ramadan"] .card,
+html[data-theme="ramadan"] .summitCard,
+html[data-theme="ramadan"] .challengeCard {
+  background: linear-gradient(180deg, #162340 0%, #111B33 100%);
+  border-color: var(--line);
+}
+
+html[data-theme="ramadan"] .summitRung {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="ramadan"] .summitRung--gold {
+  background: linear-gradient(135deg, #222B45 0%, #332B18 100%);
+  border-color: rgba(245, 200, 92, 0.65);
+}
+
+html[data-theme="ramadan"] .summitRung--silver {
+  background: linear-gradient(135deg, #1A2540 0%, #24324D 100%);
+  border-color: rgba(186, 200, 224, 0.45);
+}
+
+html[data-theme="ramadan"] .summitRung--bronze {
+  background: linear-gradient(135deg, #1A2540 0%, #2E2320 100%);
+  border-color: rgba(218, 152, 102, 0.48);
+}
+
+html[data-theme="ramadan"] .summitRung--you {
+  background: rgba(245, 200, 92, 0.10);
+  border: 2px dashed var(--coral);
+}
+
+html[data-theme="ramadan"] .summitRung--gold .summitRank {
+  background: #F5C85C;
+  color: #111827;
+}
+
+html[data-theme="ramadan"] .summitRung--silver .summitRank {
+  background: #334155;
+  color: #F8FAFC;
+}
+
+html[data-theme="ramadan"] .summitRung--bronze .summitRank {
+  background: #7C3F12;
+  color: #FEF3C7;
+}
+
+html[data-theme="ramadan"] .summitRung--you .summitRank {
+  background: var(--coral);
+  color: #111827;
+}
+
+html[data-theme="ramadan"] .summitRung--gold .summitRoleTag {
+  background: rgba(245, 200, 92, 0.22);
+  border-color: rgba(245, 200, 92, 0.48);
+  color: #FFE49A;
+}
+
+html[data-theme="ramadan"] .summitCrownBtn {
+  background: linear-gradient(180deg, #273454 0%, #1B2540 100%);
+  border-color: rgba(245, 200, 92, 0.55);
+  color: #F5C85C;
+}
+
+html[data-theme="ramadan"] .summitCrownHint {
+  background: rgba(245, 200, 92, 0.16);
+  border-color: rgba(245, 200, 92, 0.36);
+  color: #FFE49A;
+}
+
+html[data-theme="ramadan"] .summitBadge {
+  background: rgba(245, 200, 92, 0.14);
+  border-color: rgba(245, 200, 92, 0.35);
+  color: #F5C85C;
+}
+
+html[data-theme="ramadan"] .challengeRankRow--gold {
+  background: rgba(245, 200, 92, 0.15);
+  border-color: rgba(245, 200, 92, 0.50);
+}
+
+html[data-theme="ramadan"] .challengeRankRow--gold .challengeRankNum {
+  background: #F5C85C;
+  border-color: #D9A438;
+  color: #111827;
+}
+
+html[data-theme="ramadan"] .challengeRankRow--gold .challengeRankTag {
+  color: #FFE49A;
+}
+
+html[data-theme="ramadan"] .challengeRankRow--silver {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(186, 200, 224, 0.36);
+}
+
+html[data-theme="ramadan"] .challengeRankRow--bronze {
+  background: rgba(217, 138, 84, 0.14);
+  border-color: rgba(217, 138, 84, 0.38);
+}
+
+html[data-theme="ramadan"] .topBrandPill,
+html[data-theme="ramadan"] .soundFab,
+html[data-theme="ramadan"] .themeFab {
+  background: rgba(19, 30, 56, 0.92);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 
@@ -2796,6 +3126,10 @@ select {
   .icon-btn,
   .iconBtn,
   .soundFab,
+  .themeFab,
+  .themeFab:active,
+  .ramadanLanternBtn,
+  .ramadanLanternBtn:active,
   .topBrandPill,
   .topBrandPill:active,
   .summitCrownBtn,
@@ -2822,7 +3156,10 @@ select {
   }
 
   .summitCrownBtn.is-popped,
-  .summitCrownHint {
+  .summitCrownHint,
+  .ramadanLanternSway,
+  .ramadanStarTwinkle,
+  .ramadanLanternBtn.is-fired {
     animation: none !important;
   }
 }
