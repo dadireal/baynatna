@@ -1,0 +1,192 @@
+import { pickQuestions } from './shared/questions';
+import type { Question, Settings } from './shared/types';
+
+// DEMO ONLY: in-memory stand-in for /api so the UI can be previewed without Firebase.
+interface ParticipantRecord {
+  nickname: string;
+  nickKey: string;
+  avatar: string;
+  answers: Record<number, number>;
+  finished: boolean;
+  finishedAt?: number;
+  score?: number;
+}
+
+interface ChallengeRecord {
+  pub: {
+    creatorName: string;
+    avatar: string;
+    questions: Question[];
+    settings: Settings;
+    createdAt: number;
+    expiresAt: number;
+  };
+  key: number[];
+  secret: string;
+  parts: Record<string, ParticipantRecord>;
+}
+
+const now = Date.now();
+const demoCreated = now - 2 * 864e5;
+const demoSettings: Settings = { timer: 15, leaderboard: true, expiresInDays: 30, allowReplay: true };
+
+const makeSeededPart = (nickname: string, avatar: string, score: number, offsetMs: number): ParticipantRecord => ({
+  nickname,
+  nickKey: nickname.toLowerCase(),
+  avatar,
+  answers: {},
+  finished: true,
+  finishedAt: now - offsetMs,
+  score,
+});
+
+const challenges: Record<string, ChallengeRecord> = {
+  demo: {
+    pub: {
+      creatorName: 'أحمد',
+      avatar: 'p1',
+      questions: pickQuestions(['m1', 'm3', 'x28', 'x30']),
+      settings: demoSettings,
+      createdAt: demoCreated,
+      expiresAt: demoCreated + demoSettings.expiresInDays * 864e5,
+    },
+    key: [0, 1, 2, 0, 1, 2, 0, 1, 2, 0],
+    secret: 'demo',
+    parts: {
+      'seed-sara': makeSeededPart('سارة', 'p3', 90, 3600_000),
+      'seed-khaled': makeSeededPart('خالد', 'p2', 80, 7200_000),
+      'seed-maryam': makeSeededPart('مريم', 'a1', 70, 10800_000),
+      'seed-youssef': makeSeededPart('يوسف', 'p7', 50, 14400_000),
+    },
+  },
+};
+
+const json = (o: unknown, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+
+const err = (m: string, s = 400) => json({ error: m }, s);
+
+const stats = (c: ChallengeRecord) => {
+  const f = Object.values(c.parts)
+    .filter((p): p is ParticipantRecord & { finished: true; score: number; finishedAt: number } => p.finished && typeof p.score === 'number')
+    .sort((a, b) => b.score - a.score || (a.finishedAt ?? 0) - (b.finishedAt ?? 0));
+  return {
+    ...c.pub,
+    total: f.length,
+    average: f.length ? Math.round(f.reduce((s, x) => s + x.score, 0) / f.length) : 0,
+    results: f.map(x => ({
+      nickname: x.nickname,
+      avatar: x.avatar,
+      score: x.score,
+      correct: Math.round(x.score / 10),
+      at: x.finishedAt ?? Date.now(),
+    })),
+  };
+};
+
+window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+  await new Promise(r => setTimeout(r, 150));
+  const b = init?.body ? JSON.parse(init.body as string) : {};
+  const u = String(url);
+
+  if (u === '/api/challenges') {
+    const t = Date.now();
+    const s = b.settings ?? {};
+    const st: Settings = {
+      timer: [0, 15, 30].includes(s.timer) ? s.timer : 15,
+      leaderboard: s.leaderboard !== false,
+      expiresInDays: Math.min(Math.max(Number(s.expiresInDays) || 30, 1), 365),
+      allowReplay: !!s.allowReplay,
+    };
+    const id = 'demo-' + Math.random().toString(36).slice(2, 7);
+    const ownerSecret = 'sec-' + Math.random().toString(36).slice(2, 10);
+    challenges[id] = {
+      pub: {
+        creatorName: b.creatorName,
+        avatar: b.avatar,
+        questions: b.questions,
+        settings: st,
+        createdAt: t,
+        expiresAt: t + st.expiresInDays * 864e5,
+      },
+      key: b.answers,
+      secret: ownerSecret,
+      parts: {},
+    };
+    return json({ id, ownerSecret });
+  }
+
+  if (u === '/api/participants') {
+    const c = challenges[b.challengeId];
+    if (!c) return err('التحدي غير موجود', 404);
+    const nickname = String(b.nickname ?? '').trim();
+    const nickKey = nickname.toLowerCase();
+    if (!c.pub.settings.allowReplay && Object.values(c.parts).some(p => p.nickKey === nickKey)) {
+      return err('هذا الاسم شارك في التحدي من قبل. اختر اسماً آخر', 409);
+    }
+    const id = 'p' + Math.random().toString(36).slice(2, 10);
+    c.parts[id] = { nickname, nickKey, avatar: b.avatar, answers: {}, finished: false };
+    return json({ participantId: id });
+  }
+
+  const mAns = u.match(/^\/api\/challenges\/([\w-]+)\/answer$/);
+  if (mAns) {
+    const c = challenges[mAns[1]];
+    if (!c) return err('التحدي غير موجود', 404);
+    const p = c.parts[b.participantId];
+    if (!p) return err('المشارك غير موجود', 404);
+    p.answers[b.questionIndex] = b.choice;
+    const ci = c.key[b.questionIndex];
+    const done = Object.keys(p.answers).length === 10;
+    if (done) {
+      p.finished = true;
+      p.finishedAt = Date.now();
+      p.score = Object.entries(p.answers).filter(([i, ch]) => c.key[+i] === ch).length * 10;
+    }
+    return json({ correct: b.choice === ci, correctIndex: ci, ...(done ? { score: p.score } : {}) });
+  }
+
+  const mBoard = u.match(/^\/api\/challenges\/([\w-]+)\/leaderboard$/);
+  if (mBoard) {
+    const c = challenges[mBoard[1]];
+    if (!c) return err('التحدي غير موجود', 404);
+    if (!c.pub.settings.leaderboard) return err('لوحة الصدارة غير مفعلة', 403);
+    return json({ creatorName: c.pub.creatorName, rows: stats(c).results });
+  }
+
+  const mManage = u.match(/^\/api\/challenges\/([\w-]+)\/manage$/);
+  if (mManage) {
+    const id = mManage[1];
+    const c = challenges[id];
+    if (!c || b.secret !== c.secret) return err('رابط الإدارة غير صالح', 403);
+    if (b.action === 'delete') {
+      delete challenges[id];
+      return json({ deleted: true });
+    }
+    if (b.action === 'settings') {
+      const s = b.settings ?? {};
+      const cur = c.pub.settings;
+      const next: Settings = {
+        ...cur,
+        leaderboard: typeof s.leaderboard === 'boolean' ? s.leaderboard : cur.leaderboard,
+        allowReplay: typeof s.allowReplay === 'boolean' ? s.allowReplay : cur.allowReplay,
+        timer: [0, 15, 30].includes(s.timer) ? s.timer : cur.timer,
+        expiresInDays: Math.min(Math.max(Number(s.expiresInDays) || cur.expiresInDays, 1), 365),
+      };
+      c.pub.settings = next;
+      c.pub.expiresAt = c.pub.createdAt + next.expiresInDays * 864e5;
+    }
+    return json(stats(c));
+  }
+
+  const mGet = u.match(/^\/api\/challenges\/([\w-]+)$/);
+  if (mGet) {
+    const c = challenges[mGet[1]];
+    if (!c) return err('التحدي غير موجود', 404);
+    return json(c.pub);
+  }
+
+  return err('غير موجود', 404);
+}) as typeof fetch;
+
+export {};
