@@ -20,6 +20,8 @@ interface ChallengeRecord {
     settings: Settings;
     createdAt: number;
     expiresAt: number;
+    hiddenFromHome?: boolean;
+    pinned?: boolean;
   };
   key: number[];
   secret: string;
@@ -133,8 +135,12 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
   if (u === '/api/challenges' && (!init?.method || init.method === 'GET')) {
     const t = Date.now();
     const list = Object.entries(challenges)
-      .filter(([, c]) => c.pub.expiresAt > t)
-      .sort((a, b) => b[1].pub.createdAt - a[1].pub.createdAt)
+      .filter(([, c]) => !c.pub.hiddenFromHome && c.pub.expiresAt > t)
+      .sort(
+        (a, b) =>
+          Number(!!b[1].pub.pinned) - Number(!!a[1].pub.pinned) ||
+          b[1].pub.createdAt - a[1].pub.createdAt
+      )
       .slice(0, 30)
       .map(([id, c]) => {
         const rows = Object.values(c.parts)
@@ -147,6 +153,7 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
           creatorName: c.pub.creatorName,
           avatar: c.pub.avatar,
           createdAt: c.pub.createdAt,
+          pinned: !!c.pub.pinned,
           leaderboardEnabled,
           totalPlayers: rows.length,
           rows: leaderboardEnabled ? rows : [],
@@ -274,6 +281,113 @@ window.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
       c.pub.expiresAt = c.pub.createdAt + next.expiresInDays * 864e5;
     }
     return json(stats(c));
+  }
+
+  if (u === '/api/admin' && init?.method === 'POST') {
+    const action = b.action;
+    if (action === 'login') {
+      const username = String(b.username ?? '').trim();
+      const password = String(b.password ?? '').trim();
+      if (username !== 'admin' || password !== 'admin123') {
+        return err('اسم المستخدم أو كلمة المرور غلط', 401);
+      }
+      return json({ token: 'demo-admin-token', username: 'admin' });
+    }
+
+    const hdrs = init?.headers;
+    let auth = '';
+    if (hdrs instanceof Headers) {
+      auth = hdrs.get('authorization') ?? hdrs.get('Authorization') ?? '';
+    } else if (Array.isArray(hdrs)) {
+      const found = hdrs.find(([k]) => k.toLowerCase() === 'authorization');
+      auth = found ? found[1] : '';
+    } else if (hdrs && typeof hdrs === 'object') {
+      const rec = hdrs as Record<string, string>;
+      auth = rec.authorization ?? rec.Authorization ?? '';
+    }
+    if (auth !== 'Bearer demo-admin-token') {
+      return err('انتهت جلسة الأدمن، سجل دخول مرة ثانية', 401);
+    }
+
+    if (action === 'list') {
+      const t = Date.now();
+      const list = Object.entries(challenges)
+        .map(([id, c]) => {
+          const rows = Object.entries(c.parts)
+            .filter(([, p]) => p.finished && typeof p.score === 'number')
+            .sort((a, b) => (b[1].score as number) - (a[1].score as number) || (a[1].finishedAt ?? 0) - (b[1].finishedAt ?? 0))
+            .map(([pid, p]) => ({
+              id: pid,
+              nickname: p.nickname,
+              avatar: p.avatar,
+              score: p.score as number,
+              at: p.finishedAt ?? 0,
+            }));
+          return {
+            id,
+            creatorName: c.pub.creatorName,
+            avatar: c.pub.avatar,
+            createdAt: c.pub.createdAt,
+            expiresAt: c.pub.expiresAt,
+            expired: c.pub.expiresAt <= t,
+            hiddenFromHome: !!c.pub.hiddenFromHome,
+            pinned: !!c.pub.pinned,
+            leaderboardEnabled: c.pub.settings.leaderboard !== false,
+            totalPlayers: rows.length,
+            rows,
+          };
+        })
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt - a.createdAt);
+      return json({ challenges: list });
+    }
+
+    if (action === 'update_challenge') {
+      const id = String(b.id ?? '').trim();
+      const c = challenges[id];
+      if (!c) return err('التحدي مش موجود', 404);
+      if (typeof b.creatorName === 'string') {
+        const name = b.creatorName.trim();
+        if (!name || name.length > 24) return err('البيانات مش مضبوطة', 400);
+        c.pub.creatorName = name;
+      }
+      if (typeof b.hiddenFromHome === 'boolean') c.pub.hiddenFromHome = b.hiddenFromHome;
+      if (typeof b.pinned === 'boolean') c.pub.pinned = b.pinned;
+      return json({ ok: true, id });
+    }
+
+    if (action === 'delete_challenge') {
+      const id = String(b.id ?? '').trim();
+      delete challenges[id];
+      return json({ deleted: true, id });
+    }
+
+    if (action === 'delete_participant') {
+      const participantId = String(b.participantId ?? '').trim();
+      let found = false;
+      for (const c of Object.values(challenges)) {
+        if (participantId in c.parts) {
+          delete c.parts[participantId];
+          found = true;
+          break;
+        }
+      }
+      if (!found) return err('المشارك مش موجود', 404);
+      return json({ deleted: true, participantId });
+    }
+
+    if (action === 'cleanup_expired') {
+      const t = Date.now();
+      let deletedCount = 0;
+      for (const [id, c] of Object.entries(challenges)) {
+        if (c.pub.expiresAt <= t) {
+          delete challenges[id];
+          deletedCount++;
+        }
+      }
+      return json({ deletedCount });
+    }
+
+    return err('الأمر مش معروف', 400);
   }
 
   const mGet = u.match(/^\/api\/challenges\/([\w-]+)$/);

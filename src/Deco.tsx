@@ -6,18 +6,23 @@ import {
   Clock,
   Copy,
   Crown,
+  Eye,
+  EyeOff,
   Flame,
   Gift as LucideGift,
   Heart,
+  LogOut,
   MessageCircle,
   Moon,
   Music,
   PartyPopper,
   PenLine,
+  Pin,
   Play,
   RotateCw,
   Settings2,
   Share2,
+  Shield,
   Shuffle,
   Star,
   Sun,
@@ -60,6 +65,11 @@ function makeIcon(IconComponent: LucideIcon) {
 
 export const IconHeart = makeIcon(Heart);
 export const IconMusic = makeIcon(Music);
+export const IconEye = makeIcon(Eye);
+export const IconEyeOff = makeIcon(EyeOff);
+export const IconLogOut = makeIcon(LogOut);
+export const IconPin = makeIcon(Pin);
+export const IconShield = makeIcon(Shield);
 export const IconShuffle = makeIcon(Shuffle);
 export const IconStar = makeIcon(Star);
 export const IconPen = makeIcon(PenLine);

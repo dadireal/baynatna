@@ -29,9 +29,13 @@ export default handler(['GET', 'POST'], async (req) => {
     const challenges = chSnap.docs
       .filter((d) => {
         const c = d.data();
-        return c && typeof c.expiresAt === 'number' && c.expiresAt > now;
+        return c && !c.hiddenFromHome && typeof c.expiresAt === 'number' && c.expiresAt > now;
       })
-      .sort((a, b) => (b.data().createdAt ?? 0) - (a.data().createdAt ?? 0))
+      .sort(
+        (a, b) =>
+          Number(!!b.data().pinned) - Number(!!a.data().pinned) ||
+          (b.data().createdAt ?? 0) - (a.data().createdAt ?? 0)
+      )
       .slice(0, 30)
       .map((d) => {
         const c = d.data();
@@ -42,6 +46,7 @@ export default handler(['GET', 'POST'], async (req) => {
           creatorName: String(c.creatorName ?? ''),
           avatar: String(c.avatar ?? 'p1'),
           createdAt: typeof c.createdAt === 'number' ? c.createdAt : 0,
+          pinned: !!c.pinned,
           leaderboardEnabled,
           totalPlayers: rows.length,
           rows: leaderboardEnabled ? rows : [],

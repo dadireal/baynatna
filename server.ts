@@ -1,11 +1,11 @@
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path'; import { fileURLToPath } from 'node:url';
 import create from './api/challenges/index'; import getOne from './api/challenges/[id]'; import answer from './api/challenges/[id]/answer';
-import board from './api/challenges/[id]/leaderboard'; import manage from './api/challenges/[id]/manage'; import join_ from './api/participants/index';
+import board from './api/challenges/[id]/leaderboard'; import manage from './api/challenges/[id]/manage'; import join_ from './api/participants/index'; import admin from './api/admin/index';
 const DIST = join(fileURLToPath(new URL('.', import.meta.url)), 'dist');
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const routes: [string, RegExp, (req: any, res: any) => Promise<unknown>][] = [
   ['GET', /^\/api\/challenges$/, create], ['POST', /^\/api\/challenges$/, create], ['GET', /^\/api\/challenges\/([\w-]+)$/, getOne], ['POST', /^\/api\/challenges\/([\w-]+)\/answer$/, answer],
-  ['GET', /^\/api\/challenges\/([\w-]+)\/leaderboard$/, board], ['POST', /^\/api\/challenges\/([\w-]+)\/manage$/, manage], ['POST', /^\/api\/participants$/, join_]];
+  ['GET', /^\/api\/challenges\/([\w-]+)\/leaderboard$/, board], ['POST', /^\/api\/challenges\/([\w-]+)\/manage$/, manage], ['POST', /^\/api\/participants$/, join_], ['POST', /^\/api\/admin$/, admin]];
 http.createServer(async (req, res: any) => {
   const url = new URL(req.url ?? '/', 'http://x'); const path = url.pathname;
   res.status = (n: number) => { res.statusCode = n; return res; };

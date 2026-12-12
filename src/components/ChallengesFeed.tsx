@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
+import { adminCall, isAdminLoggedIn, subscribeAdmin } from '../adminApi';
 import { api } from '../api';
-import { Avatar, IconCrown, IconMedal, IconPlay, IconRefresh, IconTrophy } from '../Deco';
+import {
+  Avatar,
+  IconCrown,
+  IconEyeOff,
+  IconMedal,
+  IconPin,
+  IconPlay,
+  IconRefresh,
+  IconShield,
+  IconTrash,
+  IconTrophy,
+} from '../Deco';
 import { sfx } from '../sound';
+import { showToast } from './Toast';
 
 export interface ChallengeFeedRow {
   nickname: string;
@@ -15,6 +28,7 @@ export interface PublicChallengeSummary {
   creatorName: string;
   avatar: string;
   createdAt: number;
+  pinned?: boolean;
   leaderboardEnabled: boolean;
   totalPlayers: number;
   rows: ChallengeFeedRow[];
@@ -40,6 +54,13 @@ export function ChallengesFeed({ go }: { go: (p: string) => void }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean>(isAdminLoggedIn);
+  const [confirmDelId, setConfirmDelId] = useState<string | null>(null);
+  const [adminBusyId, setAdminBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeAdmin(() => setIsAdmin(isAdminLoggedIn()));
+  }, []);
 
   const load = useCallback(() => {
     let active = true;
@@ -84,6 +105,25 @@ export function ChallengesFeed({ go }: { go: (p: string) => void }) {
           اختار أي تحدي وشوف التصنيف أو ادخل نافس على القمّة!
         </p>
       </div>
+
+      {isAdmin && (
+        <div className="adminInlineBar">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <IconShield size={15} />
+            <span>وضع الأدمن مفعل</span>
+          </span>
+          <button
+            type="button"
+            className="adminActionBtn"
+            onClick={() => {
+              sfx.tap();
+              go('/admin');
+            }}
+          >
+            لوحة التحكم
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <div className="challengesFeedList" aria-busy="true" aria-label="جارٍ تحميل التحديات">
@@ -153,6 +193,11 @@ export function ChallengesFeed({ go }: { go: (p: string) => void }) {
                     <div className="challengeCreatorInfo">
                       <span className="challengeCreatorName">
                         تحدّي <bdi>{item.creatorName}</bdi>
+                        {item.pinned && (
+                          <span className="pinBadge">
+                            <IconPin size={12} /> مثبّت
+                          </span>
+                        )}
                       </span>
                       <span className="challengeMeta">
                         {item.totalPlayers > 0 ? (
@@ -257,6 +302,90 @@ export function ChallengesFeed({ go }: { go: (p: string) => void }) {
                         </button>
                       )}
                     </div>
+
+                    {isAdmin && (
+                      <div className="adminInlineActions">
+                        <button
+                          type="button"
+                          className={'adminActionBtn' + (item.pinned ? ' is-active' : '')}
+                          disabled={adminBusyId === item.id}
+                          onClick={async () => {
+                            setAdminBusyId(item.id);
+                            try {
+                              await adminCall('update_challenge', {
+                                id: item.id,
+                                pinned: !item.pinned,
+                              });
+                              sfx.tap();
+                              showToast(
+                                item.pinned ? 'تم إلغاء التثبيت' : 'تم تثبيت التحدي',
+                                'ok'
+                              );
+                              load();
+                            } catch (e) {
+                              showToast((e as Error).message, 'err');
+                            } finally {
+                              setAdminBusyId(null);
+                            }
+                          }}
+                        >
+                          <IconPin size={13} />
+                          <span>{item.pinned ? 'إلغاء التثبيت' : 'تثبيت'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="adminActionBtn"
+                          disabled={adminBusyId === item.id}
+                          onClick={async () => {
+                            setAdminBusyId(item.id);
+                            try {
+                              await adminCall('update_challenge', {
+                                id: item.id,
+                                hiddenFromHome: true,
+                              });
+                              sfx.tap();
+                              showToast('تم إخفاء التحدي من الرئيسية', 'ok');
+                              load();
+                            } catch (e) {
+                              showToast((e as Error).message, 'err');
+                            } finally {
+                              setAdminBusyId(null);
+                            }
+                          }}
+                        >
+                          <IconEyeOff size={13} />
+                          <span>إخفاء</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="adminActionBtn is-danger"
+                          disabled={adminBusyId === item.id}
+                          onClick={async () => {
+                            if (confirmDelId !== item.id) {
+                              setConfirmDelId(item.id);
+                              return;
+                            }
+                            setAdminBusyId(item.id);
+                            try {
+                              await adminCall('delete_challenge', { id: item.id });
+                              setConfirmDelId(null);
+                              sfx.tap();
+                              showToast('تم مسح التحدي', 'ok');
+                              load();
+                            } catch (e) {
+                              showToast((e as Error).message, 'err');
+                            } finally {
+                              setAdminBusyId(null);
+                            }
+                          }}
+                        >
+                          <IconTrash size={13} />
+                          <span>{confirmDelId === item.id ? 'تأكيد المسح؟' : 'مسح'}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

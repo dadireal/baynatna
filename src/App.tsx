@@ -9,8 +9,9 @@ import Create from './pages/Create';
 import Play from './pages/Play';
 import Manage from './pages/Manage';
 import Leaderboard from './pages/Leaderboard';
+import Admin from './pages/Admin';
 
-const DEMO_ROUTE_RE = /^\/(?:c|manage|leaderboard)\/|^\/create$/;
+const DEMO_ROUTE_RE = /^\/(?:c|manage|leaderboard)\/|^\/(?:create|admin)$/;
 
 function getInitialPath(): string {
   if (!import.meta.env.VITE_DEMO) return location.pathname;
@@ -111,7 +112,7 @@ export default function App(): ReactElement {
       setMusicScene('create');
     } else if (/^\/leaderboard\/[\w-]+/.test(path)) {
       setMusicScene('lobby');
-    } else if (/^\/manage\/[\w-]+/.test(path)) {
+    } else if (/^\/manage\/[\w-]+/.test(path) || path === '/admin') {
       setMusicScene('manage');
     }
   }, [path]);
@@ -142,6 +143,8 @@ export default function App(): ReactElement {
     page = <Leaderboard id={m[1]} go={go} />;
   } else if (path === '/create') {
     page = <Create go={go} />;
+  } else if (path === '/admin') {
+    page = <Admin go={go} />;
   } else {
     page = <Home go={go} />;
   }

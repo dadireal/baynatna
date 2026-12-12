@@ -266,6 +266,16 @@ export default function Home({ go }: { go: (p: string) => void }) {
         <span>انعمل بكل حب عشان الأصحاب</span>
         <IconHeart size={15} />
         <span>· بتتي و بتتا</span>
+        <button
+          type="button"
+          className="footerAdminLink"
+          onClick={() => {
+            sfx.tap();
+            go('/admin');
+          }}
+        >
+          إدارة
+        </button>
       </p>
     </div>
   );
